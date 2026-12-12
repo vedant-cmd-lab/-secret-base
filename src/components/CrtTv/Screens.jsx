@@ -83,3 +83,12 @@ export function InsertScreen({ cartridge }) {
     </div>
   )
 }
+
+/** Cartridge cover art as an arcade title screen. Click / A / Start / → to begin. */
+export function TitleScreen({ cartridge, onStart }) {
+  return (
+    <button type="button" className="scr scr-title-screen" onClick={onStart} aria-label={`${cartridge.title}: press start to view the case study`}>
+      <img src={cartridge.cover} alt={cartridge.coverAlt} draggable="false" />
+    </button>
+  )
+}

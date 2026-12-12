@@ -7,7 +7,8 @@ import { cartridges } from '../data/projects.js'
  *
  * tv        'idle' | 'on' | 'off'           CRT warm-up / spot-killer animations
  * power     console power
- * phase     'menu' | 'inserting' | 'booting' | 'playing' | 'ejecting'
+ * phase     'menu' | 'inserting' | 'booting' | 'title' | 'playing' | 'ejecting'
+ *           ('title' = cover art + PRESS START, only for cartridges with a cover)
  * cart      index of the cartridge physically in the console (null = empty bay)
  * held      index picked off the shelf, on its way into the console
  * cartAnim  null | 'in' | 'seated' | 'out'   bay animation for `cart`
@@ -25,6 +26,9 @@ export const initialState = {
 const total = cartridges.length
 const wrap = (n) => (n + total) % total
 const BUSY = new Set(['inserting', 'ejecting'])
+
+const hasCover = (i) => i != null && !!cartridges[i].cover
+const afterBoot = (i) => (hasCover(i) ? 'title' : 'playing')
 
 const startSeq = (s, seq, patch = {}) => ({ ...s, ...patch, seqId: s.seqId + 1, seq: { ...seq, id: s.seqId + 1 } })
 
@@ -67,12 +71,12 @@ export function reducer(s, a) {
       }
       // Powering on with a cartridge inside replays its boot.
       return s.cart != null
-        ? startSeq(s, { kind: 'boot' }, { power: true, tv: 'on', lidOpen: false, phase: 'booting', slide: 0 })
+        ? startSeq(s, { kind: 'boot', index: s.cart }, { power: true, tv: 'on', lidOpen: false, phase: 'booting', slide: 0 })
         : { ...s, power: true, tv: 'on', lidOpen: false }
 
     case 'reset':
       if (!s.power || busy || s.cart == null) return s
-      return startSeq(s, { kind: 'boot' }, { phase: 'booting', slide: 0 })
+      return startSeq(s, { kind: 'boot', index: s.cart }, { phase: 'booting', slide: 0 })
 
     case 'insert':
       return insert(s, a.index)
@@ -92,10 +96,12 @@ export function reducer(s, a) {
 
     case 'next':
       if (busy) return s
+      if (s.phase === 'title') return { ...s, phase: 'playing', slide: 0 }
       if (playing) return { ...s, slide: Math.min(s.slide + 1, slides - 1) }
       return s.cart == null ? { ...s, focus: wrap(s.focus + 1) } : s
     case 'prev':
       if (busy) return s
+      if (playing && s.slide === 0 && hasCover(s.cart)) return { ...s, phase: 'title' }
       if (playing) return { ...s, slide: Math.max(s.slide - 1, 0) }
       return s.cart == null ? { ...s, focus: wrap(s.focus - 1) } : s
     case 'focus':
@@ -106,7 +112,8 @@ export function reducer(s, a) {
       if (!s.power) return reducer({ ...s, tv: 'on' }, { type: 'consolePower' })
       if (!tvOn) return { ...s, tv: 'on' }
       if (busy) return s
-      if (s.phase === 'booting') return { ...s, phase: 'playing' }
+      if (s.phase === 'booting') return { ...s, phase: afterBoot(s.cart) }
+      if (s.phase === 'title') return { ...s, phase: 'playing', slide: 0 }
       if (s.cart == null) return insert(s, s.focus)
       return reducer(s, { type: 'next' })
 
@@ -131,7 +138,7 @@ function timeline(seq) {
       steps.push([560, { cartAnim: 'seated' }])
       steps.push([260, { lidOpen: false }])
       steps.push([380, { phase: 'booting', slide: 0 }])
-      steps.push([BOOT_MS, { phase: 'playing' }])
+      steps.push([BOOT_MS, { phase: afterBoot(seq.index) }])
       break
     }
     case 'eject':
@@ -141,7 +148,7 @@ function timeline(seq) {
       steps.push([240, { lidOpen: false, phase: 'menu', focus: seq.from }])
       break
     case 'boot':
-      steps.push([BOOT_MS, { phase: 'playing' }])
+      steps.push([BOOT_MS, { phase: afterBoot(seq.index) }])
       break
     default: // 'halt' — just cancels running timers
   }

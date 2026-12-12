@@ -172,7 +172,14 @@ Respect `prefers-reduced-motion`: replace tilts/flicker with simple fades, keep 
 ## 11. Asset Locations
 
 - Reference photos: `references/`
-- Generated props: `public/assets/props/` (`postcard.png`, `trophy-sticker.png`, `mixtape.png`)
+- Props (`public/assets/props/`, WebP): `poster.webp` (tournament poster, wall), `postcard.webp`
+  (California postcard, pinned on wall), `igl-sticker.webp` (on the TV corner), `mixtape-lp.webp` (LP on desk).
+  Wall + desk props show at ≥1200px only; the sticker shows everywhere.
+- Cartridge covers (`public/assets/covers/`, 4:3 WebP, drawn bezel cropped off): `pepperfry`, `playlead`,
+  `gamecraft`. Shown as an arcade title screen after boot (A / Start / → / click to begin); the TV OSD hides
+  over them because the art has its own HUD. Carts without `cover` in `projects.js` boot straight to slides.
+- Untouched originals of every uploaded image: `references/originals/`. The web copy of the poster has a
+  third-party console wordmark painted out (see §2 originality note).
 - Sound effects: `public/assets/sfx/` (`tv-power.mp3`, `lid-flip.mp3`, `cartridge-insert.mp3`, `button-click.mp3`)
 
 ---

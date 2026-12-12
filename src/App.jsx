@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import CrtTv from './components/CrtTv/CrtTv.jsx'
-import { BootScreen, InsertScreen, MenuScreen, NoSignalScreen, SlideScreen } from './components/CrtTv/Screens.jsx'
+import { BootScreen, InsertScreen, MenuScreen, NoSignalScreen, SlideScreen, TitleScreen } from './components/CrtTv/Screens.jsx'
+import { DeskRecord, TvSticker, WallProps } from './components/Props/Props.jsx'
 import NesConsole from './components/NesConsole/NesConsole.jsx'
 import Controller from './components/Controller/Controller.jsx'
 import DeskCable from './components/Controller/DeskCable.jsx'
@@ -48,6 +49,11 @@ export default function App() {
   const click = (action) => () => { audio.play('click'); dispatch(action) }
   const pressWithClick = (btn) => { audio.play('click'); press(btn) }
 
+  useEffect(() => {
+    const id = setTimeout(() => cartridges.forEach((c) => { if (c.cover) new Image().src = c.cover }), 1200)
+    return () => clearTimeout(id)
+  }, [])
+
   // Keyboard: arrows / Enter / Esc, mirrored visually on the controller.
   useEffect(() => {
     const down = (e) => {
@@ -74,15 +80,18 @@ export default function App() {
     else if (state.phase === 'inserting') screen = <InsertScreen cartridge={cartridges[state.held ?? state.cart]} />
     else if (state.phase === 'ejecting') screen = <InsertScreen />
     else if (state.phase === 'booting' && cart) screen = <BootScreen cartridge={cart} />
+    else if (state.phase === 'title' && cart) screen = <TitleScreen cartridge={cart} onStart={() => { sfx('click'); dispatch({ type: 'pressA' }) }} />
     else if (state.phase === 'playing' && cart) screen = <SlideScreen cartridge={cart} slide={state.slide} />
     else screen = <MenuScreen cartridges={cartridges} focus={state.focus} onPick={(i) => dispatch({ type: 'insert', index: i })} />
   }
 
-  const showCart = cart && (state.phase === 'booting' || state.phase === 'playing')
-  const osd = {
+  const showCart = cart && ['booting', 'title', 'playing'].includes(state.phase)
+  // Cover art carries its own arcade HUD, so the TV's OSD steps aside on the title screen.
+  const osd = state.phase === 'title' ? {} : {
     topLeft: 'AV-1 · VEDANT MAZUMDAR',
     topRight: state.power ? (showCart ? cart.code : state.phase === 'menu' ? 'MENU' : null) : null,
-    bottomRight: state.power && showCart && state.phase === 'playing' ? `${state.slide + 1}/${cart.slides.length}` : null,
+    bottomRight: !state.power || !showCart ? null
+      : state.phase === 'playing' ? `${state.slide + 1}/${cart.slides.length}` : null,
   }
 
   const hidden = new Set([state.cart, state.held].filter((i) => i != null))
@@ -114,9 +123,10 @@ export default function App() {
 
       <main className="scene">
         <div className="scene-top">
-          <div className="scene-side scene-left" aria-hidden="true" />
+          <div className="scene-side scene-left">{wide && <WallProps />}</div>
           <div className="tv-slot">
             <div className={`tv-glow ${state.tv === 'on' ? 'is-on' : ''}`} aria-hidden="true" />
+            <TvSticker />
             <CrtTv
               state={state.tv}
               osd={osd}
@@ -134,6 +144,7 @@ export default function App() {
         </div>
 
         <section className="desk" aria-label="Desk">
+          {wide && <DeskRecord />}
           {!wide && (
             <div className="desk-rack">
               <p className="shelf-hint">Tap a cartridge to play · or drag it into the console</p>

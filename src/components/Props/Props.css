@@ -1,0 +1,48 @@
+/* Paper / vinyl props. Warm lamp shadows fall down-right (art-direction §5, §7). */
+.prop { margin: 0; position: absolute; }
+.prop img { display: block; width: 100%; height: auto; }
+
+.wall-props { position: relative; width: 100%; height: calc(var(--tv-w) * .78); max-width: 330px; margin: 0 auto; }
+.prop-poster {
+  width: 64%; left: 6%; top: 0; transform: rotate(-2.5deg);
+  box-shadow: 0 14px 22px rgba(30,15,5,.5), 0 2px 4px rgba(30,15,5,.4);
+  filter: sepia(.08) brightness(.9);
+}
+.prop-poster::before, .prop-poster::after { /* masking tape */
+  content: ""; position: absolute; top: -10px; width: 64px; height: 22px;
+  background: rgba(236,226,196,.72); box-shadow: 0 1px 2px rgba(0,0,0,.2);
+}
+.prop-poster::before { left: -14px; transform: rotate(-32deg); }
+.prop-poster::after { right: -14px; transform: rotate(28deg); }
+
+.prop-postcard {
+  width: 70%; right: 0; bottom: 0; transform: rotate(5deg);
+  border-radius: 6px; overflow: visible;
+  filter: drop-shadow(0 12px 14px rgba(30,15,5,.55)) brightness(.88);
+}
+.prop-postcard img { border-radius: 6px; }
+.prop-pin {
+  position: absolute; top: 6px; left: 50%; width: 14px; height: 14px; border-radius: 50%; transform: translateX(-50%);
+  background: radial-gradient(circle at 35% 30%, #ff8a7a, #c4261b 60%, #7a120c);
+  box-shadow: 2px 4px 4px rgba(0,0,0,.45);
+}
+
+.prop-sticker {
+  position: absolute; z-index: 3; pointer-events: none;
+  width: 12%; right: -1.5%; top: -3.5%;
+  transform: rotate(14deg);
+  filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)) brightness(.95);
+}
+
+.prop-record {
+  width: 170px; left: max(1.5rem, calc(50% - 690px)); bottom: 2.2rem;
+  transform: rotate(-7deg);
+  box-shadow: 0 16px 22px rgba(30,15,5,.55), 0 2px 3px rgba(30,15,5,.4);
+  border-radius: 2px; overflow: hidden; filter: brightness(.86) sepia(.06);
+}
+@media (max-width: 1199px) {
+  .prop-record { display: none; }
+}
+@media (max-width: 1365px) {
+  .prop-record { width: 140px; }
+}
