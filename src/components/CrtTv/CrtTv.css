@@ -61,8 +61,7 @@
 /* Grounding: a tight contact shadow where the feet meet the desk */
 .crt::after {
   content: ""; position: absolute; left: 9%; right: 9%; bottom: -1.4cqw; height: 3.4cqw; z-index: -1; pointer-events: none;
-  background: radial-gradient(ellipse 50% 50% at 50% 40%, rgba(3,1,0,.8), rgba(3,1,0,.35) 55%, transparent 100%);
-  filter: blur(.5cqw);
+  background: radial-gradient(ellipse 50% 50% at 50% 40%, rgba(3,1,0,.8), rgba(3,1,0,.45) 40%, rgba(3,1,0,.15) 72%, transparent 100%);
 }
 
 /* ---------- image layer (collapses on power-off) ---------- */
@@ -119,23 +118,66 @@
 .crt-osd-tr { top: 5%; right: 6%; color: var(--color-phosphor-amber) !important; text-shadow: 0 0 .6cqw rgba(255,207,90,.6) !important; }
 .crt-osd-br { bottom: 5%; right: 6%; }
 
-/* ---------- glass stack ---------- */
-.crt-scanlines, .crt-rollbar, .crt-mask, .crt-vignette, /* Curved glass: a soft window reflection bent along the tube's top-left
+/* ---------- glass stack ----------
+   Sits over the image layer (which collapses on power-off), so the tube keeps its glass when dark.
+   Bottom → top: scanlines → phosphor mask → rolling bar → vignette → glare. All subtle: the menu must
+   stay crisp. Line pitches have a px floor so small tubes don't moiré. */
+.crt-scanlines, .crt-mask, .crt-rollbar, .crt-vignette, .crt-glare {
+  position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+}
+
+/* Horizontal raster gaps: a thin dark line every ~3 device px. */
+.crt-scanlines {
+  z-index: 3;
+  background: repeating-linear-gradient(180deg,
+    rgba(0,0,0,.17) 0 max(1px, .16cqw),
+    transparent max(1px, .16cqw) max(3px, .48cqw));
+}
+
+/* Aperture-grille hint: faint R / G / B vertical triads, barely there. */
+.crt-mask {
+  z-index: 4;
+  background: repeating-linear-gradient(90deg,
+    rgba(255,60,60,.025) 0 max(1px, .15cqw),
+    rgba(60,255,120,.025) max(1px, .15cqw) max(2px, .3cqw),
+    rgba(70,110,255,.025) max(2px, .3cqw) max(3px, .45cqw));
+}
+
+/* Slow rolling light bar: a soft band drifting down the tube (transform only, no repaint). */
+.crt-rollbar { z-index: 5; overflow: hidden; }
+.crt-rollbar::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 24%;
+  background: linear-gradient(180deg, transparent, rgba(220,255,232,.035) 45%, rgba(220,255,232,.045) 55%, transparent);
+  transform: translateY(-100%);
+  animation: crt-rollbar 9s linear infinite;
+  will-change: transform;
+}
+@keyframes crt-rollbar { to { transform: translateY(420%); } }
+/* The global reduced-motion rule shortens every animation to 1ms, which would make an infinite bar
+   jump around the tube. Hold it off-screen instead. */
+@media (prefers-reduced-motion: reduce) { .crt-rollbar::before { animation: none; } }
+
+/* Darkened edges where the tube curves away; light enough that the OSD corners stay readable. */
+.crt-vignette {
+  z-index: 6;
+  background: radial-gradient(ellipse 78% 80% at 50% 50%, transparent 60%, rgba(0,0,0,.22) 85%, rgba(0,0,0,.55) 100%);
+}
+
+/* Curved glass: a soft window reflection bent along the tube's top-left
    shoulder, a crisp specular kick, and a faint rim catch-light. */
 .crt-glare {
-  z-index: 5;
+  z-index: 7;
   background:
-    radial-gradient(ellipse 30% 15% at 21% 11%, rgba(255,250,240,.2), transparent 70%),
-    radial-gradient(ellipse 62% 44% at 30% 20%, rgba(255,240,220,.075), transparent 72%),
-    linear-gradient(158deg, rgba(255,255,255,.07) 0%, transparent 30%),
+    radial-gradient(ellipse 30% 15% at 21% 11%, rgba(255,250,240,.09), transparent 70%),
+    radial-gradient(ellipse 62% 44% at 30% 20%, rgba(255,240,220,.025), transparent 72%),
+    linear-gradient(158deg, rgba(255,255,255,.04) 0%, transparent 30%),
     radial-gradient(ellipse 40% 20% at 80% 94%, rgba(255,255,255,.035), transparent 70%),
     radial-gradient(ellipse 120% 110% at 50% 50%, transparent 66%, rgba(255,255,255,.05) 80%, transparent 92%);
 }
 .crt-glare::before { /* reflected window, bent along the tube's curve: soft, no hard edge */
   content: ""; position: absolute; left: 5%; top: 4%; width: 44%; height: 34%;
-  background: radial-gradient(ellipse 70% 60% at 40% 30%, rgba(255,255,255,.1), rgba(255,255,255,.03) 55%, transparent 75%);
+  background: radial-gradient(ellipse 70% 60% at 40% 30%, rgba(255,255,255,.08), rgba(255,255,255,.025) 50%, transparent 78%);
   transform: rotate(-12deg);
-  filter: blur(.8cqw);
 }
 .crt-glare::after { /* crisp specular streak riding the curve: fades out at both ends */
   content: ""; position: absolute; left: 8%; top: 7%; width: 26%; height: 1.1cqw;
