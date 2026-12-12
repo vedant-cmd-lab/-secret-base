@@ -22,6 +22,10 @@ const BASE_URL = process.env.BASE_URL || 'http://localhost:4173';
       assert.equal(meta['og:image'], meta['twitter:image']);
       console.log('og:image', meta['og:image']);
     }
+    const pre = await p.evaluate(() => [...document.querySelectorAll('link[rel=preload][as=image]')].map(l => l.getAttribute('href')));
+    for (const f of ['poster', 'postcard', 'igl-sticker']) assert.ok(pre.includes(`/assets/props/${f}.webp`), f + ' preloaded');
+    const paper = await p.evaluate(() => ['.prop-poster', '.prop-postcard'].map(q => { const e = document.querySelector(q); return e ? getComputedStyle(e).backgroundImage : 'none' }));
+    if (await p.evaluate(() => innerWidth >= 1200)) assert.ok(paper.every(b => b.includes('gradient')), 'poster/postcard have paper backing');
     await p.close();
   }
   const og = await fetch(BASE_URL + '/og-image.jpg'); res['/og-image.jpg'] = `${og.status} ${og.headers.get('content-type')}`;

@@ -5,6 +5,8 @@
 .wall-props { position: relative; width: 100%; height: calc(var(--tv-w) * .78); max-width: 330px; margin: 0 auto; }
 .prop-poster {
   width: 64%; left: 6%; top: 0; transform: rotate(-2.5deg);
+  /* aged paper behind the print, so the tape never hangs over bare wall while the image loads */
+  aspect-ratio: 640 / 960; background: linear-gradient(170deg, #e8d9b8, #d6c39c);
   /* paper flat on the wall: tight contact edge + soft lamp shadow down-right */
   box-shadow: 1px 2px 2px rgba(4,2,1,.6), 0 0 0 1px rgba(0,0,0,.12), 8px 16px 26px rgba(20,8,2,.55);
   filter: sepia(.08) brightness(.88);
@@ -18,6 +20,7 @@
 
 .prop-postcard {
   width: 70%; right: 0; bottom: 0; transform: rotate(5deg);
+  aspect-ratio: 720 / 538; background: linear-gradient(170deg, #efe4cc, #dccbaa); /* card stock under the pin */
   border-radius: 6px; overflow: visible;
   /* card pinned at the top, so it lifts off the wall towards the bottom */
   filter: drop-shadow(1px 2px 1.5px rgba(4,2,1,.6)) drop-shadow(6px 16px 16px rgba(20,8,2,.5)) brightness(.86);

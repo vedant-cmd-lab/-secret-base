@@ -209,9 +209,12 @@ Respect `prefers-reduced-motion`: replace tilts/flicker with simple fades, keep 
   The desk cassette ("VENROX · RANKED MIX") is built in CSS, not an image: the old LP sleeve repeated the
   postcard's beach art, so it was retired (original kept in `references/originals/lp-california.webp`).
   Wall + desk props show at ≥1200px only; the sticker shows everywhere.
+- Props are preloaded in `index.html` (`fetchpriority="high"`; poster/postcard only at ≥1200px) and their
+  frames carry an aged-paper gradient, so tape and pin never hang over bare wall while the images load.
 - Cartridge covers (`public/assets/covers/`, 4:3 WebP, drawn bezel cropped off): `pepperfry`, `playlead`,
   `gamecraft`. Shown as an arcade title screen after boot (A / Start / → / click to begin); the TV OSD hides
-  over them because the art has its own HUD. Carts without `cover` in `projects.js` boot straight to slides.
+  over them because the art has its own HUD. Covers sit inset (~2.5%, `object-fit: contain`) so the HUD and
+  credit line clear the curved glass; `playlead` was re-cropped from the original to keep its © line. Carts without `cover` in `projects.js` boot straight to slides.
 - Deck pages (`public/assets/decks/`, 1600×900 WebP, 50–125 KB): `one8-01/03/06/11`,
   `pepperfry-01/02/06/14`. Rendered from the PDFs with `pdftoppm -scale-to-x 1600`, then WebP q80. Only the
   chosen pages are in the repo; the full PDFs are not committed (the repo is public). They load only when

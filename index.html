@@ -31,6 +31,11 @@
     <meta name="twitter:image" content="https://vedant-secret-base.vercel.app/og-image.jpg" />
     <meta name="twitter:image:alt" content="A retro gaming room: a CRT TV showing the PlayLead AI cartridge, a console and controller, and a wall shelf of eight project cartridges." />
 
+    <!-- Wall props show at >=1200px; the sticker sits on the TV everywhere. Fetch them early so the
+         tape and pushpin never hang over empty space on first paint. -->
+    <link rel="preload" as="image" type="image/webp" href="/assets/props/poster.webp" media="(min-width: 1200px)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" href="/assets/props/postcard.webp" media="(min-width: 1200px)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" href="/assets/props/igl-sticker.webp" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@500;700&family=VT323&display=swap" rel="stylesheet" />

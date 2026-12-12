@@ -17,7 +17,10 @@ export default function Controller({ onButton, active = new Set() }) {
   const bind = (name) => ({
     type: 'button',
     'aria-label': LABELS[name],
+    // preventDefault on pointer and mouse down keeps focus (and any focus-scroll) off the pad;
+    // keyboard users still Tab to these buttons and press Enter / Space.
     onPointerDown: (e) => { e.preventDefault(); setHeld(name); onButton?.(name) },
+    onMouseDown: (e) => e.preventDefault(),
     onPointerUp: () => setHeld(null),
     onPointerLeave: () => setHeld((h) => (h === name ? null : h)),
     onKeyDown: (e) => {

@@ -80,7 +80,8 @@
 
 /* ---------- cover title screen ---------- */
 .scr.scr-title-screen { padding: 0; display: block; cursor: pointer; text-shadow: none; background: #000; }
-.scr-title-screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(1.08) contrast(1.04); animation: title-in 380ms steps(4) both; }
+/* Inset a touch and contain, so the art's top HUD and bottom credit line clear the curved glass and bezel. */
+.scr-title-screen img { position: absolute; inset: 2.2% 2.6%; width: 94.8%; height: 95.6%; object-fit: contain; filter: saturate(1.08) contrast(1.04); animation: title-in 380ms steps(4) both; }
 @keyframes title-in { from { filter: brightness(2.2) saturate(.4); } to { filter: saturate(1.08) contrast(1.04); } }
 .scr-title-screen:focus-visible { outline: .5cqw solid var(--color-phosphor); outline-offset: -.5cqw; }
 

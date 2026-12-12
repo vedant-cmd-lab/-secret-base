@@ -17,8 +17,8 @@ export default function DeckViewer({ cartridge, page, pos, total, onNav, onClose
     const root = document.documentElement
     const overflow = root.style.overflow
     root.style.overflow = 'hidden' // no page scroll behind the viewer
-    closeRef.current?.focus()
-    return () => { root.style.overflow = overflow; prevFocus?.focus?.() }
+    closeRef.current?.focus({ preventScroll: true })
+    return () => { root.style.overflow = overflow; prevFocus?.focus?.({ preventScroll: true }) }
   }, [])
 
   useEffect(() => {

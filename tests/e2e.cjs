@@ -141,6 +141,26 @@ const osd = (p) => p.locator('.crt-osd').innerText().catch(() => '');
   assert.equal(await p.evaluate(() => document.activeElement.getAttribute('aria-label')), 'View deck: PEPPERFRY CX, 4 pages');
   assert.equal(await osd(p), slideBefore, 'game state untouched');
   ok('skip section: View deck opens deck pages only, arrows page, Esc returns focus, game untouched');
+  // top-bar CONTACT / SKIP: always visible, scrolls to the footer and hands it focus
+  await p.evaluate(() => scrollTo(0, 0));
+  assert.ok(await p.locator('.topbar .topbar-skip').isVisible()); 
+  await p.click('.topbar .topbar-skip'); await p.waitForTimeout(1200);
+  const ct = await p.evaluate(() => ({ top: Math.round(document.getElementById('contact').getBoundingClientRect().top), focus: document.activeElement.id, y: scrollY }));
+  const maxY = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  assert.ok(ct.y > 0 && (ct.top < 120 || Math.abs(ct.y - maxY) <= 2), 'contact scrolled into view: ' + JSON.stringify(ct)); assert.equal(ct.focus, 'contact');
+  ok('top bar CONTACT / SKIP smooth-scrolls to #contact and focuses it');
+  // controller presses never take focus or move the page
+  await p.evaluate(() => scrollTo(0, document.querySelector('.pad').getBoundingClientRect().bottom + scrollY - innerHeight + 10));
+  const y0 = await p.evaluate(() => scrollY);
+  for (const lab of ['Start', 'Down', 'Up', 'B (back)', 'Select (eject)']) {
+    const bb = await p.locator(`button[aria-label="${lab}"]`).boundingBox();
+    await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.waitForTimeout(120);
+  }
+  const after = await p.evaluate(() => ({ y: scrollY, f: document.activeElement.closest('.pad') ? 'pad' : document.activeElement.tagName }));
+  assert.equal(after.y, y0, 'page did not scroll'); assert.notEqual(after.f, 'pad', 'pad buttons do not take focus');
+  assert.equal(await p.locator('.pad button').first().evaluate(b => getComputedStyle(b).touchAction), 'manipulation');
+  ok('controller clicks keep focus off the pad and never scroll the page');
+  await p.evaluate(() => scrollTo(0, 0));
   assert.match(await p.title(), /Career Mode 2026-27/); ok('page title updated');
   await p.screenshot({ path: out + '07-connect.png' });
 

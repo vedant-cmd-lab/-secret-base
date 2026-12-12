@@ -49,6 +49,17 @@ export default function App() {
   const cart = state.cart != null ? cartridges[state.cart] : null
   const busy = state.phase === 'inserting' || state.phase === 'ejecting'
   const click = (action) => () => { audio.play('click'); dispatch(action) }
+  // Top-bar shortcut: smooth-scroll to the footer, then move focus there for keyboard and screen-reader users.
+  const goToContact = (e) => {
+    const el = document.getElementById('contact')
+    if (!el) return
+    e.preventDefault()
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    el.focus({ preventScroll: true })
+    history.replaceState(null, '', '#contact')
+  }
+
   // Deck pages: A / Enter / click on a deck slide opens it full screen instead of advancing.
   const deckAt = state.phase === 'playing' && cart?.slides[state.slide]?.deck ? state.slide : null
   const [zoomAt, setZoomAt] = useState(null)
@@ -144,6 +155,7 @@ export default function App() {
       <header className="topbar">
         <h1 className="topbar-name">{profile.name.toUpperCase()}</h1>
         <p className="topbar-line">{profile.tagline}</p>
+        <a className="topbar-skip" href="#contact" onClick={goToContact}>CONTACT / SKIP <span aria-hidden="true">↓</span></a>
         <button type="button" className={`sfx-toggle ${audio.enabled ? 'is-on' : ''}`} onClick={audio.toggle} aria-pressed={audio.enabled}>
           <span className="sfx-led" aria-hidden="true" />SFX {audio.enabled ? 'ON' : 'OFF'}
         </button>
@@ -219,7 +231,7 @@ export default function App() {
         />
       )}
 
-      <footer id="contact" className="contact" aria-labelledby="contact-title">
+      <footer id="contact" className="contact" aria-labelledby="contact-title" tabIndex={-1}>
         <div className="contact-inner">
           <div className="contact-about">
             <p className="contact-kicker">Skip the game</p>

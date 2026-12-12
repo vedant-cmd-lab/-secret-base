@@ -114,3 +114,6 @@
 .pad-ab-btn.is-down { transform: translateY(.6cqw); box-shadow: 0 .1cqw 0 #5c0a06, inset 0 .4cqw .8cqw rgba(0,0,0,.45); }
 
 .pad button:focus-visible { outline: 2px solid var(--color-phosphor); outline-offset: 2px; }
+
+/* No double-tap zoom or tap flash on the pad: fast repeated taps must not move or zoom the page. */
+.pad button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
