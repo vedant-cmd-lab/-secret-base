@@ -26,6 +26,18 @@ const BASE_URL = process.env.BASE_URL || 'http://localhost:4173';
     for (const f of ['poster', 'postcard', 'igl-sticker']) assert.ok(pre.includes(`/assets/props/${f}.webp`), f + ' preloaded');
     const paper = await p.evaluate(() => ['.prop-poster', '.prop-postcard'].map(q => { const e = document.querySelector(q); return e ? getComputedStyle(e).backgroundImage : 'none' }));
     if (await p.evaluate(() => innerWidth >= 1200)) assert.ok(paper.every(b => b.includes('gradient')), 'poster/postcard have paper backing');
+    // all 4 CRT covers are fetched right after mount (well before anyone can click a cartridge)
+    const fresh = await b.newPage({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.isMobile, hasTouch: vp.hasTouch });
+    await fresh.goto(BASE_URL, { waitUntil: 'load' }); await fresh.waitForTimeout(400);
+    const early = await fresh.evaluate(() => performance.getEntriesByType('resource').map(e => new URL(e.name).pathname).filter(u => u.startsWith('/assets/covers/')));
+    assert.equal(new Set(early).size, 4, 'covers requested within 400ms of load: ' + early.join(', '));
+    // deep link: /#contact lands on the contact section on first load, and stays there once layout settles
+    await fresh.goto('about:blank'); await fresh.goto(BASE_URL + '/#contact', { waitUntil: 'load' }); await fresh.waitForTimeout(2000);
+    const at = await fresh.evaluate(() => { const r = document.getElementById('contact').getBoundingClientRect(); const maxY = document.documentElement.scrollHeight - innerHeight; return { top: Math.round(r.top), y: Math.round(scrollY), maxY, focused: document.activeElement?.id } });
+    assert.ok(at.y > 0 && (Math.abs(at.top) <= 2 || Math.abs(at.y - at.maxY) <= 2), '#contact in view on load: ' + JSON.stringify(at));
+    assert.equal(at.focused, 'contact', '#contact focused');
+    console.log(`${vp.width}px: covers warm ${new Set(early).size}/4 by load+400ms; /#contact →`, at);
+    await fresh.close();
     await p.close();
   }
   const cv = await fetch(BASE_URL + '/Vedant_Mazumdar_Resume.pdf'); const cvBuf = Buffer.from(await cv.arrayBuffer());

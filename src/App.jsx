@@ -15,6 +15,7 @@ import './App.css'
 
 const KEYMAP = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Enter: 'a', Escape: 'b' }
 const WIDE = '(min-width: 1200px)'
+const warmCovers = []
 
 function useMedia(query) {
   return useSyncExternalStore(
@@ -89,9 +90,45 @@ export default function App() {
   }
   const pressWithClick = (btn) => { audio.play('click'); pressBtn(btn) }
 
+  // Warm the CRT title screens as soon as the page mounts, so any cartridge boots straight into its
+  // cover even on mobile data. Low priority so the props and fonts still win; decode() means the
+  // bitmap is ready to paint, not just downloaded. Kept in a module array so nothing gets collected.
   useEffect(() => {
-    const id = setTimeout(() => cartridges.forEach((c) => { if (c.cover) new Image().src = c.cover }), 1200)
-    return () => clearTimeout(id)
+    for (const c of cartridges) {
+      if (!c.cover || warmCovers.some((img) => img.dataset.src === c.cover)) continue
+      const img = new Image()
+      img.fetchPriority = 'low'
+      img.decoding = 'async'
+      img.dataset.src = c.cover
+      img.src = c.cover
+      img.decode?.().catch(() => {})
+      warmCovers.push(img)
+    }
+  }, [])
+
+  // Deep link: vedantmazumdar.com/#contact lands on the contact section. The footer only exists once
+  // React renders, so the browser's own anchor jump misses it; scroll here, then again after fonts and
+  // images settle the layout, unless the visitor has started scrolling themselves.
+  useEffect(() => {
+    if (location.hash !== '#contact') return
+    const el = document.getElementById('contact')
+    if (!el) return
+    let userMoved = false
+    const stop = () => { userMoved = true }
+    const evs = ['wheel', 'touchstart', 'keydown', 'pointerdown']
+    evs.forEach((t) => addEventListener(t, stop, { passive: true, once: true }))
+    const jump = () => { if (!userMoved) el.scrollIntoView({ behavior: 'auto', block: 'start' }) }
+    jump()
+    el.focus({ preventScroll: true })
+    document.fonts?.ready.then(jump)
+    if (document.readyState === 'complete') requestAnimationFrame(jump)
+    else addEventListener('load', jump, { once: true })
+    const late = setTimeout(jump, 1500)
+    return () => {
+      clearTimeout(late)
+      removeEventListener('load', jump)
+      evs.forEach((t) => removeEventListener(t, stop))
+    }
   }, [])
 
   // Keyboard: arrows / Enter / Esc, mirrored visually on the controller.
