@@ -61,7 +61,9 @@ export default function NesConsole({ power, lidOpen, cart, cartAnim, dragTarget,
 function NesButton({ label, onClick, pressed }) {
   return (
     <span className="nes-btn-wrap">
-      <button type="button" className={`nes-btn ${pressed ? 'is-latched' : ''}`} onClick={onClick} aria-label={label} aria-pressed={pressed} />
+      <span className="nes-btn-well">
+        <button type="button" className={`nes-btn ${pressed ? 'is-latched' : ''}`} onClick={onClick} aria-label={label} aria-pressed={pressed} />
+      </span>
       <span className="nes-btn-label">{label}</span>
     </span>
   )

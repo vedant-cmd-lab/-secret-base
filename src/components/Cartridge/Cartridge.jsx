@@ -20,6 +20,8 @@ export default function Cartridge({ cartridge, className = '' }) {
   return (
     <div className={`cart ${className}`} style={{ '--accent': color }}>
       <div className="cart-shell">
+        <span className="cart-grip cart-grip-top" aria-hidden="true" />
+        <span className="cart-grip cart-grip-left" aria-hidden="true" />
         <div className="cart-label">
           <div className="cart-label-band"><span>{code}</span></div>
           <div className="cart-label-art">

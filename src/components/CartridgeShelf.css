@@ -2,10 +2,16 @@
 .shelf { position: relative; }
 .shelf-row { position: relative; }
 .shelf-slots { display: grid; gap: clamp(8px, 1vw, 14px); align-items: end; position: relative; z-index: 1; }
-.shelf-plank {
+.shelf-plank { /* top face (lit) + front edge, two-layer shadow onto the wall */
   height: 14px; margin: -3px -10px 0; border-radius: 2px;
-  background: linear-gradient(180deg, #8a5a36 0%, #6b4327 45%, #4a2d19 100%);
-  box-shadow: 0 10px 14px rgba(20,8,2,.55), inset 0 1px 0 rgba(255,220,180,.25);
+  background:
+    repeating-linear-gradient(92deg, rgba(0,0,0,.06) 0 2px, transparent 2px 9px, rgba(255,220,180,.04) 9px 10px, transparent 10px 23px),
+    linear-gradient(180deg, #a06a41 0%, #8a5a36 28%, #6b4327 34%, #5a381f 70%, #43291a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,220,180,.3),
+    inset 0 -1px 0 rgba(0,0,0,.35),
+    0 3px 3px rgba(4,2,1,.6),
+    0 14px 18px rgba(20,8,2,.5);
 }
 
 .shelf-wall .shelf-row + .shelf-row { margin-top: 18px; }
@@ -24,12 +30,18 @@
   touch-action: pan-x; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   transform-origin: 50% 100%;
   transition: transform 200ms cubic-bezier(.2,.8,.2,1), filter 200ms;
-  filter: drop-shadow(0 6px 6px rgba(20,8,2,.5));
+  /* contact shadow at the base + soft shadow back onto the wall */
+  filter: drop-shadow(0 1.5px 1px rgba(4,2,1,.6)) drop-shadow(3px 7px 8px rgba(20,8,2,.45));
+}
+.shelf-slot::after { /* pooled shadow on the plank where the cart stands */
+  content: ""; position: absolute; left: 6%; right: 2%; bottom: -3px; height: 8px; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 50% 50% at 52% 50%, rgba(4,2,1,.65), transparent 100%);
+  filter: blur(1.5px);
 }
 .shelf-slot:nth-child(odd) .shelf-cart { transform: rotate(-1.2deg); }
 .shelf-slot:nth-child(2n) .shelf-cart { transform: rotate(1deg); }
-.shelf-cart:hover, .shelf-cart.is-focus { transform: translateY(-8px) rotate(0deg); filter: drop-shadow(0 14px 10px rgba(20,8,2,.55)); }
-.shelf-cart.is-focus { filter: drop-shadow(0 14px 10px rgba(20,8,2,.55)) drop-shadow(0 0 6px color-mix(in srgb, var(--color-phosphor) 50%, transparent)); }
+.shelf-cart:hover, .shelf-cart.is-focus { transform: translateY(-8px) rotate(0deg); filter: drop-shadow(0 4px 3px rgba(4,2,1,.4)) drop-shadow(2px 16px 12px rgba(20,8,2,.5)); }
+.shelf-cart.is-focus { filter: drop-shadow(0 4px 3px rgba(4,2,1,.4)) drop-shadow(2px 16px 12px rgba(20,8,2,.5)) drop-shadow(0 0 6px color-mix(in srgb, var(--color-phosphor) 50%, transparent)); }
 .shelf-cart:active { cursor: grabbing; }
 .shelf-cart:focus-visible { outline: 2px solid var(--color-phosphor); outline-offset: 4px; border-radius: 4px; }
 .shelf-cart:disabled { cursor: default; }
@@ -53,3 +65,4 @@
 @media (max-width: 639px) {
   .shelf-rack .shelf-slots { grid-auto-columns: 92px; }
 }
+.shelf-slot:has(.shelf-empty)::after { display: none; }

@@ -140,6 +140,22 @@ down-right and are warm-tinted, never pure black.
 
 ---
 
+### 7a. Lighting & grounding (craft pass)
+- **Lamp + falloff:** the wall (`.scene`) and desk carry a warm lamp pool top-left and a radial vignette, so
+  the room's edges fall into shadow. Lighting lives in surface backgrounds, never in an overlay, so it can't
+  cover controls or the dragged cartridge.
+- **Screen spill:** while the TV is on, `.tv-wall-glow` lights the wall around the set and `.desk-glow`
+  reflects in the varnish in front of it. Both use `--screen-glow` (a registered `@property` colour): blue
+  for NO SIGNAL, phosphor green for the menu, the inserted cartridge's label colour while it plays.
+- **Crevice:** a dark ambient-occlusion band where the desk meets the wall (`.desk` background + `::before`).
+- **Two-layer shadows everywhere:** each object has a tight, dark contact shadow where it touches its surface
+  plus a softer, wider ambient shadow (TV feet, console, controller, cable, cassette, poster, postcard,
+  sticker, shelf planks, each cartridge).
+- **Plastics:** matte charcoal TV with stepped bezel bevels, recessed tube, etched aluminium badge and a
+  curved-glass specular; console with micro-grain, moulded top edge, bottom lip, recessed button wells and
+  louvred vents; controller with circular A/B wells and bevelled D-pad; cartridges with ribbed top/left
+  grips and a gloss sheen on the label.
+
 ## 8. Motion
 
 | Interaction | Duration | Easing |
@@ -183,7 +199,9 @@ Respect `prefers-reduced-motion`: replace tilts/flicker with simple fades, keep 
 
 - Reference photos: `references/`
 - Props (`public/assets/props/`, WebP): `poster.webp` (tournament poster, wall), `postcard.webp`
-  (California postcard, pinned on wall), `igl-sticker.webp` (on the TV corner), `mixtape-lp.webp` (LP on desk).
+  (California postcard, pinned on wall), `igl-sticker.webp` (on the TV corner).
+  The desk cassette ("VENROX · RANKED MIX") is built in CSS, not an image: the old LP sleeve repeated the
+  postcard's beach art, so it was retired (original kept in `references/originals/lp-california.webp`).
   Wall + desk props show at ≥1200px only; the sticker shows everywhere.
 - Cartridge covers (`public/assets/covers/`, 4:3 WebP, drawn bezel cropped off): `pepperfry`, `playlead`,
   `gamecraft`. Shown as an arcade title screen after boot (A / Start / → / click to begin); the TV OSD hides

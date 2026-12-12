@@ -1,4 +1,8 @@
-.nes { container-type: inline-size; width: 100%; position: relative; filter: drop-shadow(0 2.8cqw 2.6cqw rgba(30,12,4,.6)); }
+.nes {
+  container-type: inline-size; width: 100%; position: relative;
+  /* contact shadow tight under the base + wide ambient shadow on the desk */
+  filter: drop-shadow(0 .6cqw .4cqw rgba(4,2,1,.7)) drop-shadow(0 3.6cqw 3.4cqw rgba(20,8,2,.55));
+}
 
 /* Top surface seen at a slight angle */
 .nes-top {
@@ -6,15 +10,29 @@
   margin: 0 1.5cqw;
   clip-path: polygon(2.5% 0, 97.5% 0, 100% 100%, 0 100%);
   background:
-    linear-gradient(90deg, transparent 62%, rgba(0,0,0,.10) 62% 63%, transparent 63%),
+    var(--grain) 0 0 / 30cqw 30cqw,
+    linear-gradient(180deg, transparent 0 88%, rgba(255,255,255,.75) 88% 94%, rgba(0,0,0,.08) 94%),  /* moulded front edge catching the lamp */
+    linear-gradient(90deg, transparent 62%, rgba(0,0,0,.12) 62% 62.6%, rgba(255,255,255,.35) 62.6% 63.2%, transparent 63.2%),
+    radial-gradient(ellipse 60% 140% at 22% 0%, rgba(255,240,215,.35), transparent 70%),
     linear-gradient(180deg, #e2dfd8 0%, #d3d0c8 100%);
+  background-blend-mode: soft-light, normal, normal, normal, normal;
   border-radius: 1cqw 1cqw 0 0;
 }
 
 .nes-front {
   border-radius: .6cqw .6cqw 1.6cqw 1.6cqw;
-  background: var(--color-plastic-light);
-  box-shadow: inset 0 .3cqw 0 rgba(255,255,255,.55), inset 0 -.4cqw .6cqw rgba(0,0,0,.18);
+  background:
+    var(--grain) 0 0 / 26cqw 26cqw,
+    linear-gradient(90deg, rgba(255,255,255,.08), transparent 18%, transparent 85%, rgba(0,0,0,.07)),
+    var(--color-plastic-light);
+  background-blend-mode: soft-light, normal, normal;
+  box-shadow:
+    inset 0 .3cqw 0 rgba(255,255,255,.6),
+    inset .3cqw 0 0 rgba(255,255,255,.25),
+    inset -.3cqw 0 0 rgba(0,0,0,.08),
+    inset 0 -.4cqw .6cqw rgba(0,0,0,.18),
+    0 .7cqw 0 #6f6c65,                      /* bottom lip of the shell */
+    0 .9cqw .3cqw rgba(0,0,0,.35);
 }
 .nes-upper { border-radius: .6cqw .6cqw 0 0; }
 
@@ -69,10 +87,21 @@
 }
 .nes-lid:hover .nes-lid-face { filter: brightness(1.04); }
 
-.nes-vent {
+.nes-vent { /* louvred grille: each slat lit on its left face, shadowed in the gap */
   flex: 1; border-radius: .6cqw;
-  background: repeating-linear-gradient(90deg, #2b2a28 0 1.1cqw, #46443f 1.1cqw 1.5cqw, #2b2a28 1.5cqw 2.6cqw);
-  box-shadow: inset 0 .4cqw .6cqw rgba(0,0,0,.6), 0 .15cqw 0 rgba(255,255,255,.4);
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.6) 0%, transparent 26%, transparent 76%, rgba(0,0,0,.45) 100%),
+    repeating-linear-gradient(90deg,
+      #070707 0 .45cqw,
+      #4c4a45 .45cqw .7cqw,
+      #36342f .7cqw 1.4cqw,
+      #232220 1.4cqw 2cqw,
+      #111110 2cqw 2.6cqw);
+  box-shadow:
+    inset 0 .5cqw .7cqw rgba(0,0,0,.75),
+    inset 0 -.2cqw .2cqw rgba(0,0,0,.4),
+    0 .18cqw 0 rgba(255,255,255,.5),
+    0 -.18cqw 0 rgba(0,0,0,.18);
 }
 
 /* signature dark stripe between bands */
@@ -83,7 +112,11 @@
   display: flex; align-items: center; justify-content: space-between; gap: 2cqw;
   padding: 2.6cqw 3cqw 3cqw;
   border-radius: 0 0 1.6cqw 1.6cqw;
-  background: linear-gradient(180deg, #a3a098 0%, var(--color-plastic-mid) 100%);
+  background:
+    var(--grain) 0 0 / 26cqw 26cqw,
+    linear-gradient(180deg, #a3a098 0%, var(--color-plastic-mid) 100%);
+  background-blend-mode: soft-light, normal;
+  box-shadow: inset 0 .25cqw 0 rgba(255,255,255,.3), inset 0 -1cqw 1.2cqw rgba(0,0,0,.18);
 }
 .nes-buttons { display: flex; align-items: flex-start; gap: 2.4cqw; }
 .nes-led {
@@ -93,10 +126,16 @@
 .nes-led.is-on { background: var(--color-led-red); box-shadow: 0 0 1cqw var(--color-led-red), 0 0 3cqw rgba(255,59,47,.5); }
 
 .nes-btn-wrap { display: flex; flex-direction: column; align-items: center; gap: .9cqw; }
+.nes-btn-well { /* recess moulded around each button */
+  display: block; padding: .55cqw; border-radius: .9cqw;
+  background: linear-gradient(180deg, #7d7a73, #8f8c84);
+  box-shadow: inset 0 .45cqw .55cqw rgba(0,0,0,.45), inset 0 -.15cqw 0 rgba(255,255,255,.18), 0 .18cqw 0 rgba(255,255,255,.4);
+}
 .nes-btn {
   width: 8cqw; height: 3.4cqw; border: 0; border-radius: .5cqw; cursor: pointer;
-  background: linear-gradient(180deg, #47453f, #2d2c29);
-  box-shadow: 0 .5cqw 0 #1a1917, inset 0 .15cqw 0 rgba(255,255,255,.15);
+  display: block;
+  background: linear-gradient(180deg, #4a4842, #2d2c29);
+  box-shadow: 0 .5cqw 0 #1a1917, 0 .7cqw .4cqw rgba(0,0,0,.35), inset 0 .15cqw 0 rgba(255,255,255,.18), inset 0 -.2cqw 0 rgba(0,0,0,.25);
   transition: transform 80ms ease-out, box-shadow 80ms ease-out;
 }
 .nes-btn:active, .nes-btn.is-latched { transform: translateY(.4cqw); box-shadow: 0 .1cqw 0 #1a1917, inset 0 .25cqw .4cqw rgba(0,0,0,.5); }
@@ -112,7 +151,7 @@
 .nes-ports { display: flex; gap: 1.6cqw; }
 .nes-ports span {
   width: 6cqw; height: 4cqw; border-radius: .6cqw .6cqw 1.6cqw 1.6cqw;
-  background: #1b1a18; box-shadow: inset 0 .4cqw .6cqw #000, 0 .15cqw 0 rgba(255,255,255,.35);
+  background: linear-gradient(180deg, #0d0d0c, #1f1e1c); box-shadow: inset 0 .5cqw .7cqw #000, 0 0 0 .3cqw #85827a, 0 .3cqw 0 .3cqw rgba(255,255,255,.3);
 }
 
 /* ---------- cartridge in the bay ----------

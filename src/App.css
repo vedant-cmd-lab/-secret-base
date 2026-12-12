@@ -19,28 +19,66 @@
 .topbar-name { margin: 0; font-weight: 400; font-family: var(--font-pixel); font-size: 12px; color: var(--color-phosphor); text-shadow: 0 0 8px rgba(125,255,161,.4); }
 .topbar-line { margin: 0; font-weight: 500; font-size: 14px; color: var(--color-ink); max-width: 62ch; }
 
-.scene { flex: 1; display: flex; flex-direction: column; align-items: center; padding-top: clamp(.5rem, 2vw, 1.5rem); }
+.scene {
+  flex: 1; display: flex; flex-direction: column; align-items: center; padding-top: clamp(.5rem, 2vw, 1.5rem);
+  position: relative;
+  /* wall lighting: warm lamp pool top-left, edges falling into shadow */
+  background:
+    radial-gradient(ellipse 48% 60% at 16% 0%, rgba(255,184,107,.13), transparent 72%),
+    radial-gradient(ellipse 85% 95% at 46% 34%, transparent 42%, rgba(6,3,2,.62) 100%);
+}
 
 .tv-slot { position: relative; width: min(92vw, 640px); z-index: 2; }
-.tv-glow {
+/* ---------- CRT light spill ----------
+   --screen-glow is a registered colour, so the spill eases between cartridge colours. */
+@property --screen-glow { syntax: '<color>'; inherits: true; initial-value: #7dffa1; }
+.scene { transition: --screen-glow 700ms ease; }
+
+.tv-wall-glow { /* light thrown onto the wall around the set */
+  position: absolute; inset: -30% -55% -8%; z-index: -2; pointer-events: none;
+  /* the cabinet hides the hot centre, so the light is shaped to peak just past its edges */
+  background:
+    radial-gradient(ellipse 40% 50% at 50% 45%, color-mix(in srgb, var(--screen-glow) 30%, transparent) 0%, color-mix(in srgb, var(--screen-glow) 20%, transparent) 55%, transparent 100%),
+    radial-gradient(ellipse 50% 60% at 50% 46%, color-mix(in srgb, var(--screen-glow) 9%, transparent) 40%, transparent 100%);
+  opacity: 0; transition: opacity 900ms ease;
+}
+.scene.is-lit .tv-wall-glow { opacity: 1; animation: screen-breathe 3.4s steps(9, jump-none) infinite alternate; }
+@keyframes screen-breathe { 0% { opacity: 1 } 30% { opacity: .9 } 55% { opacity: .97 } 80% { opacity: .86 } 100% { opacity: .95 } }
+
+.tv-glow { /* tight bloom just under the screen */
   position: absolute; left: 50%; bottom: -14%; width: 150%; height: 60%; transform: translateX(-50%);
-  background: radial-gradient(ellipse at 50% 30%, rgba(140,255,190,.16), transparent 65%);
+  background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--screen-glow) 16%, transparent), transparent 65%);
   opacity: 0; transition: opacity 700ms; pointer-events: none; z-index: -1;
 }
 .tv-glow.is-on { opacity: 1; }
 
+.desk-glow { /* the screen reflected in the varnish in front of the TV */
+  position: absolute; left: 50%; top: 0; z-index: 0; pointer-events: none;
+  width: min(130vw, 860px); height: clamp(120px, 22vw, 210px); transform: translateX(-50%);
+  background:
+    radial-gradient(ellipse 30% 42% at 50% 0%, color-mix(in srgb, var(--screen-glow) 42%, transparent), transparent 100%),
+    radial-gradient(ellipse 52% 100% at 50% 0%, color-mix(in srgb, var(--screen-glow) 16%, transparent), transparent 100%);
+  mix-blend-mode: screen; opacity: 0; transition: opacity 900ms ease;
+}
+.scene.is-lit .desk-glow { opacity: 1; }
+
 .desk {
   position: relative; width: 100%; margin-top: -10px; z-index: 1;
+  /* (::before darkens the wall just above the desk: light can't reach the corner) */
   padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1rem, 4vw, 3rem) clamp(3rem, 6vw, 5rem);
   background:
-    radial-gradient(ellipse 50% 70% at 10% 0%, rgba(255,184,107,.18), transparent 70%),
+    /* ambient occlusion in the crevice where the desk meets the wall */
+    linear-gradient(180deg, rgba(4,2,1,.7) 0, rgba(4,2,1,.38) 7px, rgba(4,2,1,.12) 26px, transparent 64px),
+    /* lamp pool + the desk falling off into shadow at the sides and front */
+    radial-gradient(ellipse 70% 120% at 44% 0%, transparent 46%, rgba(8,4,2,.62) 100%),
+    radial-gradient(ellipse 50% 70% at 10% 0%, rgba(255,184,107,.2), transparent 70%),
     repeating-linear-gradient(176deg, rgba(0,0,0,.08) 0 3px, transparent 3px 11px, rgba(255,210,160,.03) 11px 13px, transparent 13px 29px),
     linear-gradient(180deg, #6a4529 0%, var(--color-desk-walnut) 35%, #472c1a 100%);
-  box-shadow: inset 0 10px 18px rgba(0,0,0,.35), inset 0 -18px 0 var(--color-desk-edge), inset 0 -20px 0 rgba(255,200,150,.08);
+  box-shadow: inset 0 10px 18px rgba(0,0,0,.35), inset 0 -18px 0 var(--color-desk-edge), inset 0 -20px 0 rgba(255,200,150,.08), 0 -1px 0 rgba(255,214,170,.07);
 }
 
 .desk-items {
-  position: relative; max-width: 1040px; margin: 0 auto;
+  position: relative; z-index: 1; max-width: 1040px; margin: 0 auto;
   display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: clamp(2rem, 5vw, 4.5rem);
 }
 .console-slot { position: relative; width: clamp(280px, 38vw, 440px); }
@@ -86,8 +124,9 @@
 
 .desk-cable { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 0; }
 .desk-cable path { fill: none; stroke-linecap: round; }
-.desk-cable-shadow { stroke: rgba(20,8,2,.45); stroke-width: 6; transform: translate(3px, 6px); filter: blur(3px); }
+.desk-cable-shadow { stroke: rgba(6,2,0,.62); stroke-width: 5; transform: translate(1px, 3px); filter: blur(1.2px); }
 .desk-cable-cord { stroke: #1e1d1b; stroke-width: 4; }
+.desk-cable-sheen { stroke: rgba(255,230,200,.16); stroke-width: 1.2; transform: translate(-.8px, -1px); }
 
 /* ---------- top bar SFX toggle ---------- */
 .sfx-toggle {
@@ -122,7 +161,15 @@
 .shelf-hint { margin: 0 0 14px; text-align: center; font-size: 11px; letter-spacing: .06em; color: rgba(244,234,216,.55); }
 .wall-shelf .shelf-hint { margin: 22px 0 0; }
 
-.desk-rack { max-width: 1040px; margin: -.5rem auto 2.4rem; }
+.desk-rack { position: relative; max-width: 1040px; margin: -.5rem auto 2.4rem; }
 @media (max-width: 639px) {
   .desk-rack { margin: -1rem -1rem 2rem; }
 }
+
+.desk::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 56px; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(4,2,1,.32) 70%, rgba(4,2,1,.5));
+}
+
+/* ---------- cable: tight contact shadow + soft ambient shadow ---------- */
+.desk-cable-ambient { stroke: rgba(20,8,2,.38); stroke-width: 10; transform: translate(4px, 9px); filter: blur(5px); }

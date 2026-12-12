@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import CrtTv from './components/CrtTv/CrtTv.jsx'
 import { BootScreen, InsertScreen, MenuScreen, NoSignalScreen, SlideScreen, TitleScreen } from './components/CrtTv/Screens.jsx'
-import { DeskRecord, TvSticker, WallProps } from './components/Props/Props.jsx'
+import { DeskCassette, TvSticker, WallProps } from './components/Props/Props.jsx'
 import NesConsole from './components/NesConsole/NesConsole.jsx'
 import Controller from './components/Controller/Controller.jsx'
 import DeskCable from './components/Controller/DeskCable.jsx'
@@ -121,10 +121,15 @@ export default function App() {
         </button>
       </header>
 
-      <main className="scene">
+      {/* Screen light spills onto the wall and desk in the colour of what's on the tube. */}
+      <main
+        className={`scene ${state.tv === 'on' ? 'is-lit' : ''}`}
+        style={{ '--screen-glow': !state.power ? '#3d55ff' : showCart ? cart.color : 'var(--color-phosphor)' }}
+      >
         <div className="scene-top">
           <div className="scene-side scene-left">{wide && <WallProps />}</div>
           <div className="tv-slot">
+            <div className="tv-wall-glow" aria-hidden="true" />
             <div className={`tv-glow ${state.tv === 'on' ? 'is-on' : ''}`} aria-hidden="true" />
             <TvSticker />
             <CrtTv
@@ -144,7 +149,8 @@ export default function App() {
         </div>
 
         <section className="desk" aria-label="Desk">
-          {wide && <DeskRecord />}
+          {wide && <DeskCassette />}
+          <div className="desk-glow" aria-hidden="true" />
           {!wide && (
             <div className="desk-rack">
               <p className="shelf-hint">Tap a cartridge to play · or drag it into the console</p>

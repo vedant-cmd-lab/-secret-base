@@ -21,11 +21,28 @@ export function TvSticker() {
   return <img className="prop-sticker" src="/assets/props/igl-sticker.webp" alt="" aria-hidden="true" decoding="async" width="360" height="360" />
 }
 
-/** LP sleeve leaning on the desk. */
-export function DeskRecord() {
+/**
+ * Hand-labelled mixtape lying on the desk. Built in CSS (no image) so no
+ * picture in the room repeats.
+ */
+export function DeskCassette() {
   return (
-    <figure className="prop prop-record" aria-hidden="true">
-      <img src="/assets/props/mixtape-lp.webp" alt="" loading="lazy" decoding="async" width="640" height="640" />
-    </figure>
+    <div className="prop prop-cassette" aria-hidden="true">
+      <div className="cas-shell">
+        <span className="cas-screw" /><span className="cas-screw" /><span className="cas-screw" /><span className="cas-screw" />
+        <div className="cas-label">
+          <span className="cas-side">A</span>
+          <span className="cas-title">VENROX · RANKED MIX</span>
+          <span className="cas-rule" />
+          <div className="cas-window">
+            <span className="cas-reel" />
+            <span className="cas-tape" />
+            <span className="cas-reel" />
+          </div>
+          <span className="cas-stripe" />
+        </div>
+        <div className="cas-foot"><span /><span /><span /><span /></div>
+      </div>
+    </div>
   )
 }

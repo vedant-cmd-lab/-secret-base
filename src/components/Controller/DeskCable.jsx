@@ -31,8 +31,10 @@ export default function DeskCable() {
 
   return (
     <svg ref={ref} className="desk-cable" aria-hidden="true">
+      <path d={d} className="desk-cable-ambient" />
       <path d={d} className="desk-cable-shadow" />
       <path d={d} className="desk-cable-cord" />
+      <path d={d} className="desk-cable-sheen" />
     </svg>
   )
 }

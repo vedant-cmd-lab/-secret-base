@@ -5,8 +5,9 @@
 .wall-props { position: relative; width: 100%; height: calc(var(--tv-w) * .78); max-width: 330px; margin: 0 auto; }
 .prop-poster {
   width: 64%; left: 6%; top: 0; transform: rotate(-2.5deg);
-  box-shadow: 0 14px 22px rgba(30,15,5,.5), 0 2px 4px rgba(30,15,5,.4);
-  filter: sepia(.08) brightness(.9);
+  /* paper flat on the wall: tight contact edge + soft lamp shadow down-right */
+  box-shadow: 1px 2px 2px rgba(4,2,1,.6), 0 0 0 1px rgba(0,0,0,.12), 8px 16px 26px rgba(20,8,2,.55);
+  filter: sepia(.08) brightness(.88);
 }
 .prop-poster::before, .prop-poster::after { /* masking tape */
   content: ""; position: absolute; top: -10px; width: 64px; height: 22px;
@@ -18,7 +19,8 @@
 .prop-postcard {
   width: 70%; right: 0; bottom: 0; transform: rotate(5deg);
   border-radius: 6px; overflow: visible;
-  filter: drop-shadow(0 12px 14px rgba(30,15,5,.55)) brightness(.88);
+  /* card pinned at the top, so it lifts off the wall towards the bottom */
+  filter: drop-shadow(1px 2px 1.5px rgba(4,2,1,.6)) drop-shadow(6px 16px 16px rgba(20,8,2,.5)) brightness(.86);
 }
 .prop-postcard img { border-radius: 6px; }
 .prop-pin {
@@ -31,18 +33,86 @@
   position: absolute; z-index: 3; pointer-events: none;
   width: 12%; right: -1.5%; top: -3.5%;
   transform: rotate(14deg);
-  filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)) brightness(.95);
+  filter: drop-shadow(0 1px .6px rgba(0,0,0,.6)) drop-shadow(1px 3px 4px rgba(0,0,0,.35)) brightness(.95);
 }
 
-.prop-record {
-  width: 170px; left: max(1.5rem, calc(50% - 690px)); bottom: 2.2rem;
-  transform: rotate(-7deg);
-  box-shadow: 0 16px 22px rgba(30,15,5,.55), 0 2px 3px rgba(30,15,5,.4);
-  border-radius: 2px; overflow: hidden; filter: brightness(.86) sepia(.06);
+/* ---------- cassette on the desk (CSS-built) ---------- */
+.prop-cassette {
+  container-type: inline-size;
+  width: 178px; left: max(1.5rem, calc(50% - 680px)); bottom: 2.6rem;
+  transform: rotate(-9deg);
 }
+.cas-shell {
+  position: relative; aspect-ratio: 1.58; border-radius: 4cqw;
+  background:
+    var(--grain) 0 0 / 60cqw 60cqw,
+    linear-gradient(180deg, rgba(255,255,255,.1), transparent 14%, transparent 86%, rgba(0,0,0,.3)),
+    linear-gradient(180deg, #2c2a28, #1c1b1a);
+  background-blend-mode: soft-light, normal, normal;
+  box-shadow:
+    inset 0 .8cqw 0 rgba(255,255,255,.12),
+    inset 0 -1cqw 0 rgba(0,0,0,.35),
+    0 1cqw 0 #0e0d0c,
+    0 1.8cqw 1.2cqw rgba(4,2,1,.7),          /* contact */
+    0 8cqw 10cqw rgba(20,8,2,.5);            /* ambient */
+}
+.cas-screw {
+  position: absolute; width: 3.4cqw; height: 3.4cqw; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #8f8d88, #4a4845 60%, #262523);
+  box-shadow: inset 0 0 0 .4cqw rgba(0,0,0,.25), 0 .3cqw .2cqw rgba(0,0,0,.6);
+}
+.cas-screw::after { content: ""; position: absolute; left: 20%; right: 20%; top: 45%; height: 10%; background: rgba(0,0,0,.55); transform: rotate(35deg); }
+.cas-screw:nth-child(1) { left: 3.5cqw; top: 3.5cqw; }
+.cas-screw:nth-child(2) { right: 3.5cqw; top: 3.5cqw; }
+.cas-screw:nth-child(3) { left: 3.5cqw; bottom: 3.5cqw; }
+.cas-screw:nth-child(4) { right: 3.5cqw; bottom: 3.5cqw; }
+
+.cas-label {
+  position: absolute; left: 9cqw; right: 9cqw; top: 6cqw; height: 44cqw; border-radius: 2cqw;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 4.4cqw, rgba(60,90,160,.18) 4.4cqw 4.7cqw),
+    linear-gradient(180deg, #f2e9d3, #e4d8bb);
+  box-shadow: inset 0 0 0 .4cqw rgba(0,0,0,.08), 0 .4cqw .4cqw rgba(0,0,0,.3);
+  overflow: hidden;
+}
+.cas-label::after { /* glossy laminate sheen */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, rgba(255,255,255,.35) 0%, rgba(255,255,255,.06) 30%, transparent 46%);
+}
+.cas-side { position: absolute; left: 3cqw; top: 2.2cqw; font: 700 7cqw/1 var(--font-label); color: #b3221a; }
+.cas-title {
+  position: absolute; left: 12cqw; right: 3cqw; top: 2.4cqw;
+  font: italic 700 5.6cqw/1 var(--font-label); letter-spacing: .02em; color: #23395f; white-space: nowrap;
+  transform: rotate(-1.5deg);
+}
+.cas-rule { position: absolute; left: 3cqw; right: 3cqw; top: 10.5cqw; height: .4cqw; background: #b3221a; opacity: .7; }
+.cas-window {
+  position: absolute; left: 14cqw; right: 14cqw; top: 15cqw; height: 15cqw; border-radius: 7.5cqw;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 4.4cqw;
+  background: linear-gradient(180deg, #2b2724, #4a443e);
+  box-shadow: inset 0 .8cqw 1cqw rgba(0,0,0,.7), 0 .3cqw 0 rgba(255,255,255,.4);
+}
+.cas-reel { /* white sprocket hub with six teeth, wound tape around it */
+  width: 8cqw; height: 8cqw; border-radius: 50%; position: relative; z-index: 1;
+  background:
+    radial-gradient(circle, #15120f 0 26%, transparent 27%),
+    repeating-conic-gradient(#efe9dc 0 48deg, #3a2a1c 48deg 60deg);
+  box-shadow: 0 0 0 1.6cqw #4b2f1c, 0 0 0 1.9cqw rgba(0,0,0,.4);
+}
+.cas-tape { position: absolute; left: 12cqw; right: 12cqw; top: 6.6cqw; height: 1.6cqw; background: #4b2f1c; }
+.cas-stripe { position: absolute; left: 0; right: 0; bottom: 4cqw; height: 6cqw; background: linear-gradient(90deg, #ff7a2f 0 33%, #ffb000 33% 66%, #39e36b 66%); opacity: .85; }
+.cas-foot {
+  position: absolute; left: 22cqw; right: 22cqw; bottom: 0; height: 12cqw;
+  clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, #262524, #161514);
+  box-shadow: inset 0 .5cqw 0 rgba(255,255,255,.08);
+  display: flex; justify-content: space-around; align-items: center; padding: 0 12cqw;
+}
+.cas-foot span { width: 3.2cqw; height: 3.2cqw; border-radius: 50%; background: #070707; box-shadow: inset 0 .4cqw .4cqw #000, 0 .2cqw 0 rgba(255,255,255,.1); }
+
 @media (max-width: 1199px) {
-  .prop-record { display: none; }
+  .prop-cassette { display: none; }
 }
 @media (max-width: 1365px) {
-  .prop-record { width: 140px; }
+  .prop-cassette { width: 150px; }
 }
