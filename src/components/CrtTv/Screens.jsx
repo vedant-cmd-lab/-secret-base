@@ -39,8 +39,9 @@ export function MenuScreen({ cartridges, focus, onPick, stats }) {
   )
 }
 
-export function SlideScreen({ cartridge, slide }) {
+export function SlideScreen({ cartridge, slide, onZoom }) {
   const s = cartridge.slides[slide]
+  if (s.deck) return <DeckSlide cartridge={cartridge} s={s} onZoom={onZoom} />
   const dense = s.items || s.chips
   return (
     <article className={`scr scr-slide ${dense ? 'is-dense' : ''}`} style={{ '--accent': cartridge.color }}>
@@ -71,6 +72,22 @@ export function SlideScreen({ cartridge, slide }) {
         </p>
       )}
       <footer className="scr-foot">◀ ▶ SLIDE · B / SELECT EJECT</footer>
+    </article>
+  )
+}
+
+/** A page of the real deck on the tube. Click / A opens it full screen. */
+function DeckSlide({ cartridge, s, onZoom }) {
+  return (
+    <article className="scr scr-slide scr-deck" style={{ '--accent': cartridge.color }}>
+      <header className="scr-deck-head">
+        <span className="scr-pixel scr-cart">{cartridge.title}</span>
+        <span className="scr-pixel scr-deck-page">{s.heading.toUpperCase()} · P{s.deck.page}</span>
+      </header>
+      <button type="button" className="scr-deck-img" onClick={onZoom} aria-label={`${s.heading}: view deck page full screen`}>
+        <img src={s.deck.src} alt={s.deck.alt} draggable="false" decoding="async" />
+      </button>
+      <footer className="scr-foot">A / CLICK ZOOM · ◀ ▶ SLIDE · B EJECT</footer>
     </article>
   )
 }

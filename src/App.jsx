@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import CrtTv from './components/CrtTv/CrtTv.jsx'
 import { BootScreen, InsertScreen, MenuScreen, NoSignalScreen, SlideScreen, TitleScreen } from './components/CrtTv/Screens.jsx'
 import { DeskCassette, TvSticker, WallProps } from './components/Props/Props.jsx'
@@ -6,6 +6,7 @@ import NesConsole from './components/NesConsole/NesConsole.jsx'
 import Controller from './components/Controller/Controller.jsx'
 import DeskCable from './components/Controller/DeskCable.jsx'
 import CartridgeShelf from './components/CartridgeShelf.jsx'
+import DeckViewer from './components/DeckViewer/DeckViewer.jsx'
 import { cartridges, profile } from './data/projects.js'
 import { linkProps } from './utils/links.js'
 import { useSecretBase } from './hooks/useSecretBase.js'
@@ -48,7 +49,25 @@ export default function App() {
   const cart = state.cart != null ? cartridges[state.cart] : null
   const busy = state.phase === 'inserting' || state.phase === 'ejecting'
   const click = (action) => () => { audio.play('click'); dispatch(action) }
-  const pressWithClick = (btn) => { audio.play('click'); press(btn) }
+  // Deck pages: A / Enter / click on a deck slide opens it full screen instead of advancing.
+  const deckAt = state.phase === 'playing' && cart?.slides[state.slide]?.deck ? state.slide : null
+  const [zoomAt, setZoomAt] = useState(null)
+  const zoomed = zoomAt != null && zoomAt === deckAt && state.cart != null
+  const openZoom = () => { sfx('click'); setZoomAt(deckAt) }
+  const closeZoom = useCallback(() => { sfx('click'); setZoomAt(null) }, [sfx])
+  const navZoom = useCallback((dir) => {
+    if (!cart) return
+    const j = Math.min(Math.max(state.slide + dir, 0), cart.slides.length - 1)
+    if (j === state.slide) return
+    sfx('click')
+    dispatch({ type: dir > 0 ? 'next' : 'prev' })
+    setZoomAt(cart.slides[j].deck ? j : null)
+  }, [cart, state.slide, dispatch, sfx])
+  const pressBtn = (btn) => {
+    if ((btn === 'a' || btn === 'start') && deckAt != null) openZoom()
+    else press(btn)
+  }
+  const pressWithClick = (btn) => { audio.play('click'); pressBtn(btn) }
 
   useEffect(() => {
     const id = setTimeout(() => cartridges.forEach((c) => { if (c.cover) new Image().src = c.cover }), 1200)
@@ -62,7 +81,7 @@ export default function App() {
       if (!btn) return
       if (e.key === 'Enter' && e.target.closest?.('button, a')) return // focused control handles its own Enter
       e.preventDefault()
-      if (!e.repeat) { sfx('click'); press(btn) }
+      if (!e.repeat) { sfx('click'); if (btn === 'a' && deckAt != null) setZoomAt(deckAt); else press(btn) }
       setHeld((h) => new Set(h).add(btn))
     }
     const up = (e) => {
@@ -72,7 +91,7 @@ export default function App() {
     window.addEventListener('keydown', down)
     window.addEventListener('keyup', up)
     return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up) }
-  }, [press, sfx])
+  }, [press, sfx, deckAt])
 
   // What the CRT shows.
   let screen = null
@@ -82,7 +101,7 @@ export default function App() {
     else if (state.phase === 'ejecting') screen = <InsertScreen />
     else if (state.phase === 'booting' && cart) screen = <BootScreen cartridge={cart} />
     else if (state.phase === 'title' && cart) screen = <TitleScreen cartridge={cart} onStart={() => { sfx('click'); dispatch({ type: 'pressA' }) }} />
-    else if (state.phase === 'playing' && cart) screen = <SlideScreen cartridge={cart} slide={state.slide} />
+    else if (state.phase === 'playing' && cart) screen = <SlideScreen cartridge={cart} slide={state.slide} onZoom={openZoom} />
     else screen = <MenuScreen cartridges={cartridges} stats={profile.stats} focus={state.focus} onPick={(i) => dispatch({ type: 'insert', index: i })} />
   }
 
@@ -180,6 +199,8 @@ export default function App() {
           </div>
         </section>
       </main>
+
+      {zoomed && <DeckViewer cartridge={cart} slide={state.slide} onNav={navZoom} onClose={closeZoom} />}
 
       <footer id="contact" className="contact" aria-labelledby="contact-title">
         <div className="contact-inner">

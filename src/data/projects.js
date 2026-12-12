@@ -3,6 +3,8 @@
 //
 // stats[].short is the compact label used on the CRT status bar.
 // Slide shape: { heading, body?, items?: [{ label, text }], chips?: [string], links?: [{ label, href }] }
+// Deck slide:  { heading, deck: { src, alt, page } } shows a page of the real deck on the CRT;
+//              click / A opens it full screen. Images live in public/assets/decks (1600px WebP).
 // Links starting with http open in a new tab (noopener noreferrer); mailto: opens the mail app.
 
 export const profile = {
@@ -48,8 +50,24 @@ export const cartridges = [
         body: 'How One8 grows beyond cricket, starting with competitive gamers.',
       },
       {
+        heading: 'Deck · Cover',
+        deck: { src: '/assets/decks/one8-01.webp', page: '1/11', alt: "Deck cover: The one8 Standard. Potential, measured. Starting with the athletes nobody trains. Team WeAte LOL, One8 x Masters' Union One Day Challenge." },
+      },
+      {
         heading: 'The Pitch',
         body: 'Pitched "The one8 Standard": Potential, measured. Starting with the athletes nobody trains. A fitness benchmark launched first with esports players, plus esports org sponsorships and jersey sales as revenue lines.',
+      },
+      {
+        heading: 'Deck · Evidence',
+        deck: { src: '/assets/decks/one8-03.webp', page: '3/11', alt: 'Deck page: The need is clearer than the demand. 2.8M tournament players in India; team survey of 54 competitive players: 36 feel strain after long sessions, 26 say it has cost them a match.' },
+      },
+      {
+        heading: 'Deck · Proposition',
+        deck: { src: '/assets/decks/one8-06.webp', page: '6/11', alt: 'Deck page: One test, one score, a reason to return. An 18-minute test, one private score, ten minutes of training a day, and a re-test every 8 weeks, shown on a sample score card.' },
+      },
+      {
+        heading: 'Deck · The Ask',
+        deck: { src: '/assets/decks/one8-11.webp', page: '11/11', alt: 'Deck page: The ask, fund the first Standard. A 25 lakh rupee pilot budget split across physio, test days, kits, content and a recovery room. Nobody trains these athletes; One8 can set the standard.' },
       },
       {
         heading: 'Result',
@@ -83,8 +101,24 @@ export const cartridges = [
         body: 'Benchmarking Pepperfry against Delhi NCR furniture retailers.',
       },
       {
+        heading: 'Deck · Cover',
+        deck: { src: '/assets/decks/pepperfry-01.webp', page: '1/23', alt: "Deck cover: The promise nobody prints. Pepperfry's studio speaks its promise; the page where shoppers decide does not print it. 2 store visits, 30 buyer interviews, 18 brands benchmarked." },
+      },
+      {
         heading: 'Strategy',
         body: 'Compared the in-store and online buying experience across 18–20 NCR retailers and 7 touchpoints using consumer-behaviour frameworks.',
+      },
+      {
+        heading: 'Deck · The Answer',
+        deck: { src: '/assets/decks/pepperfry-02.webp', page: '2/23', alt: "Deck page: Pepperfry loses the sale in the room, not on the catalog. Experience index 60 vs IKEA's 82; 3 of 5 policy answers missing from the product page; 9 of 15 buyers had a late, split or tight delivery." },
+      },
+      {
+        heading: 'Deck · Where the Gap Is',
+        deck: { src: '/assets/decks/pepperfry-06.webp', page: '6/23', alt: "Deck page: 56% of Pepperfry's gap to IKEA is in the studio, almost none in the catalog. Bar chart of index points by touchpoint: sales and service lead, product and digital near zero." },
+      },
+      {
+        heading: 'Deck · The Moves',
+        deck: { src: '/assets/decks/pepperfry-14.webp', page: '14/23', alt: 'Deck page: Three moves, one each for acquisition, conversion and satisfaction. Find the studio and sit on the exact model; greet, then check fit before payment; room-to-delivery assurance, each with timing, cost and a target.' },
       },
       {
         heading: 'Result',

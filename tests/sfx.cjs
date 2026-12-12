@@ -26,9 +26,6 @@ require('fs').mkdirSync(OUT, { recursive: true });
   const dec = await p.evaluate(() => [...window.__sfx.decoded.values()]);
   console.log('decoded before any gesture:', JSON.stringify(dec));
   assert.equal(dec.length, 5); assert.equal(await p.evaluate(() => window.__sfx.ctxBeforeGesture), false);
-  const durs = { click: 0, snap: 0, lid: 0, power: 0 };
-  // map by duration: sort decoded durations; tv-power longest, click shortest
-  const sorted = dec.map(d => d.ms).sort((a, z) => a - z);
   const step = async (label, fn, wait = 400) => { await p.evaluate(() => { window.__sfx.plays = []; window.__sfx.osc = 0 }); await fn(); await p.waitForTimeout(wait); const r = await p.evaluate(() => ({ plays: window.__sfx.plays, osc: window.__sfx.osc })); console.log(label.padEnd(34), 'mp3 plays:', JSON.stringify(r.plays), 'synth oscillators:', r.osc); return r };
   const clickOnly = await step('first-ever click: console POWER', () => p.click('button[aria-label="POWER"]'), 900);
   const lid = await step('lid open', () => p.click('button[aria-label="Open cartridge lid"]'));

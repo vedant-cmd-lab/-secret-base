@@ -93,6 +93,10 @@ slides load.
 
 Slides can be plain copy, a labelled list (`items`, optionally a two-column `grid`), skill `chips`, and
 `links` (http links open in a new tab with `noopener noreferrer`). Carts without a cover boot straight to slides.
+A slide can also be a **deck page** (`deck: { src, alt, page }`): the real competition deck shown on the
+tube with the CRT glass over it. A / Enter / click opens it full screen (`DeckViewer`); ← → keep moving through
+the cart's slides, and Esc / Enter / ✕ close it. MATCH-01 and MATCH-02 carry four pages each, placed between
+the copy slides so the story reads Brief → deck cover → pitch/strategy → evidence pages → Result.
 The wall shelf (≥1200px) holds three per plank (3 · 3 · 2); below that the desk rack is one row that scrolls sideways.
 Content is the source of truth in `projects.js`; components never hard-code copy.
 
@@ -206,6 +210,10 @@ Respect `prefers-reduced-motion`: replace tilts/flicker with simple fades, keep 
 - Cartridge covers (`public/assets/covers/`, 4:3 WebP, drawn bezel cropped off): `pepperfry`, `playlead`,
   `gamecraft`. Shown as an arcade title screen after boot (A / Start / → / click to begin); the TV OSD hides
   over them because the art has its own HUD. Carts without `cover` in `projects.js` boot straight to slides.
+- Deck pages (`public/assets/decks/`, 1600×900 WebP, 50–125 KB): `one8-01/03/06/11`,
+  `pepperfry-01/02/06/14`. Rendered from the PDFs with `pdftoppm -scale-to-x 1600`, then WebP q80. Only the
+  chosen pages are in the repo; the full PDFs are not committed (the repo is public). They load only when
+  their slide is shown, so the first page load is unchanged.
 - Untouched originals of every uploaded image: `references/originals/`. The web copy of the poster has a
   third-party console wordmark painted out (see §2 originality note).
 - Sound effects: `public/assets/sfx/` — `tv-power.mp3` (power-on), `tv-power-off.mp3`

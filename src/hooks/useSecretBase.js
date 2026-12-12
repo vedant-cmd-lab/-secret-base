@@ -112,7 +112,8 @@ export function reducer(s, a) {
       if (!s.power) return reducer({ ...s, tv: 'on' }, { type: 'consolePower' })
       if (!tvOn) return { ...s, tv: 'on' }
       if (busy) return s
-      if (s.phase === 'booting') return { ...s, phase: afterBoot(s.cart) }
+      // Skipping the boot also cancels its timer, so it can't bounce you back to the cover later.
+      if (s.phase === 'booting') return startSeq(s, { kind: 'halt' }, { phase: afterBoot(s.cart) })
       if (s.phase === 'title') return { ...s, phase: 'playing', slide: 0 }
       if (s.cart == null) return insert(s, s.focus)
       return reducer(s, { type: 'next' })

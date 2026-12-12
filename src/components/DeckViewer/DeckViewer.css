@@ -1,0 +1,33 @@
+/* Full-screen deck page. Sits above everything, including the drag ghost. */
+.deck-viewer {
+  position: fixed; inset: 0; z-index: 1000;
+  display: grid; grid-template-rows: auto 1fr auto; gap: 12px;
+  padding: max(12px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom));
+  background: rgba(6, 5, 4, .94);
+  backdrop-filter: blur(3px);
+  animation: deck-in 160ms ease-out both;
+}
+@keyframes deck-in { from { opacity: 0 } }
+.deck-viewer-bar, .deck-viewer-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 1400px; width: 100%; margin: 0 auto; }
+.deck-viewer-nav { justify-content: center; }
+.deck-viewer-title { margin: 0; font-family: var(--font-screen); font-size: 20px; line-height: 1.1; color: var(--color-ink); }
+.deck-viewer-title span { font-family: var(--font-pixel); font-size: 11px; margin-right: 6px; }
+.deck-viewer-count { font-family: var(--font-pixel); font-size: 11px; color: var(--color-ink); min-width: 5ch; text-align: center; }
+.deck-viewer-btn {
+  flex: none; font-family: var(--font-pixel); font-size: 10px; letter-spacing: .04em;
+  color: var(--color-ink); background: #24201c; border: 2px solid #4a423a; border-radius: 4px;
+  padding: 10px 12px 8px; cursor: pointer; box-shadow: 0 3px 0 #0d0b09;
+}
+.deck-viewer-btn:hover:not(:disabled) { border-color: var(--color-phosphor); color: #fff; }
+.deck-viewer-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #0d0b09; }
+.deck-viewer-btn:disabled { opacity: .35; cursor: default; }
+.deck-viewer-btn:focus-visible { outline: 2px solid var(--color-phosphor); outline-offset: 2px; }
+.deck-viewer-figure { margin: 0; min-height: 0; display: grid; place-items: center; align-content: center; gap: 12px; }
+.deck-viewer-rotate { display: none; font-family: var(--font-screen); font-size: 16px; color: rgba(244,234,216,.6); }
+@media (orientation: portrait) and (max-width: 600px) { .deck-viewer-rotate { display: block; } }
+.deck-viewer-figure img { max-width: min(100%, 1600px); max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 4px; box-shadow: 0 20px 60px rgba(0,0,0,.6); background: #fff; }
+@media (max-width: 600px) {
+  .deck-viewer { padding-left: 8px; padding-right: 8px; }
+  .deck-viewer-title { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .deck-viewer { animation: none; } }
