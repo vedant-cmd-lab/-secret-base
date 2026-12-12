@@ -82,10 +82,10 @@ slides load.
 
 | Code | Title | Badge · Role | Label colour | Cover |
 |---|---|---|---|---|
-| `MATCH-01` | ONE8 ONE DAY CHALLENGE | TOP 8 · Case Competition | Signal red | — |
-| `MATCH-02` | PEPPERFRY CX | 1ST RUNNER-UP · Case Competition | Tangerine | `pepperfry.webp` |
+| `MATCH-01` | ONE8 ONE DAY CHALLENGE | TOP 8 · Case Competition | Signal red | `cover-one8.webp` |
+| `MATCH-02` | PEPPERFRY CX | 1ST RUNNER-UP · Case Competition | Tangerine | `cover-pepperfry.webp` |
 | `MATCH-03` | PLAYLEAD AI | LIVE · Build | Electric teal | `playlead.webp` |
-| `MATCH-04` | GAMECRAFT | IN PROGRESS · Venture | Arcade violet | `gamecraft.webp` |
+| `MATCH-04` | GAMECRAFT | IN PROGRESS · Venture | Arcade violet | `cover-gamecraft.webp` |
 | `MATCH-05` | SOULTIED GTM | SUBMITTED · Build · Case Union 4.0 | Bubblegum pink | — |
 | `MATCH-06` | AGENTGUARD | 3-HOUR BUILD · Buildathon | Sky blue | — |
 | `SIDE-Q` | SIDE QUESTS | Builds & Channel | Amber | — |
@@ -212,8 +212,9 @@ Respect `prefers-reduced-motion`: replace tilts/flicker with simple fades, keep 
   Wall + desk props show at ≥1200px only; the sticker shows everywhere.
 - Props are preloaded in `index.html` (`fetchpriority="high"`; poster/postcard only at ≥1200px) and their
   frames carry an aged-paper gradient, so tape and pin never hang over bare wall while the images load.
-- Cartridge covers (`public/assets/covers/`, 4:3 WebP, drawn bezel cropped off): `pepperfry`, `playlead`,
-  `gamecraft`. Shown as an arcade title screen after boot (A / Start / → / click to begin); the TV OSD hides
+- Cartridge covers (`public/assets/covers/`, 4:3 WebP): `cover-one8`, `cover-pepperfry`, `cover-gamecraft`
+  (1024×768 16-bit arcade title screens) and `playlead` (1200×900, drawn bezel cropped off). Uploads and the
+  retired v1 Pepperfry/GameCraft covers are in `references/originals/`. Shown as an arcade title screen after boot (A / Start / → / click to begin); the TV OSD hides
   over them because the art has its own HUD. Covers sit inset (~2.5%, `object-fit: contain`) so the HUD and
   credit line clear the curved glass; `playlead` was re-cropped from the original to keep its © line. Carts without `cover` in `projects.js` boot straight to slides.
 - Deck pages (`public/assets/decks/`, 1600×900 WebP, 50–125 KB): `one8-01/03/06/11`,

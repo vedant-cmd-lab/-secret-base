@@ -182,7 +182,7 @@ const osd = (p) => p.locator('.crt-osd').innerText().catch(() => '');
   // on-screen menu still works
   await p.click('.scr-item >> nth=1');
   await p.waitForTimeout(3700);
-  assert.equal(await p.locator('.scr-title-screen img[src="/assets/covers/pepperfry.webp"]').count(), 1); ok('on-screen menu pick boots PEPPERFRY CX → cover');
+  assert.equal(await p.locator('.scr-title-screen img[src="/assets/covers/cover-pepperfry.webp"]').count(), 1); ok('on-screen menu pick boots PEPPERFRY CX → cover');
   // RESET replays boot; console power off/on reboots inserted cart
   await p.click('button[aria-label="RESET"]'); await p.waitForTimeout(300);
   assert.match(await screenText(p), /READING MATCH-02/); ok('RESET replays boot');
@@ -247,7 +247,7 @@ const osd = (p) => p.locator('.crt-osd').innerText().catch(() => '');
   assert.equal(await t.locator('.desk-rack .shelf-cart').count(), 8); ok('tablet: desk rack shelf holds 8');
   assert.equal(await t.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0); ok('tablet: no horizontal page overflow');
   await t.click('button[aria-label^="Insert GAMECRAFT"]'); await t.waitForTimeout(3700);
-  assert.equal(await t.locator('.scr-title-screen img[src="/assets/covers/gamecraft.webp"]').count(), 1);
+  assert.equal(await t.locator('.scr-title-screen img[src="/assets/covers/cover-gamecraft.webp"]').count(), 1);
   await t.click('.scr-title-screen'); await t.waitForTimeout(250);
   assert.match(await screenText(t), /Problem/); ok('tablet: insert → GAMECRAFT cover → tap → Problem');
   assert.equal(await t.locator('.wall-props, .prop-cassette').count(), 0); assert.equal(await t.locator('.prop-sticker').count(), 1); ok('tablet: wall/desk props hidden, sticker kept');

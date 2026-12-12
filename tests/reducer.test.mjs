@@ -14,8 +14,16 @@ assert.equal(s.seq.kind, 'halt', 'skipping boot cancels the pending boot timer')
 s = R(s, { type: 'prev' }); assert.equal(s.phase, 'title', 'prev on title is a no-op')
 s = R(s, { type: 'pressA' }); assert.equal(s.phase, 'playing', 'A on title starts slides')
 // carts without a cover skip the title
-let nc = R(initialState, { type: 'pressA' }, { type: 'patch', patch: { cart: 0, phase: 'booting' } }, { type: 'pressA' })
-assert.equal(nc.phase, 'playing', 'ONE8 (no cover) boots straight to slides')
+let nc = R(initialState, { type: 'pressA' }, { type: 'patch', patch: { cart: 4, phase: 'booting' } }, { type: 'pressA' })
+assert.equal(nc.phase, 'playing', 'SOULTIED (no cover) boots straight to slides')
+// ONE8, PEPPERFRY, PLAYLEAD and GAMECRAFT boot into their arcade title screens
+for (const i of [0, 1, 2, 3]) {
+  assert.ok(cartridges[i].cover && cartridges[i].coverAlt, cartridges[i].code + ' has a cover')
+  assert.ok(existsSync(new URL('../public' + cartridges[i].cover, import.meta.url)), cartridges[i].cover + ' exists')
+  const t = R(initialState, { type: 'pressA' }, { type: 'patch', patch: { cart: i, phase: 'booting' } }, { type: 'pressA' })
+  assert.equal(t.phase, 'title', cartridges[i].code + ' boots to its title screen')
+  assert.equal(R(t, { type: 'pressA' }).phase, 'playing', cartridges[i].code + ' A on title starts slide 1')
+}
 const last = cartridges[1].slides.length - 1
 s = R(s, ...Array(last + 3).fill({ type: 'next' })); assert.equal(s.slide, last, 'clamped at last slide')
 s = R(s, { type: 'prev' }); assert.equal(s.slide, last - 1)

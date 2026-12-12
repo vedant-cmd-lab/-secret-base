@@ -32,7 +32,7 @@ const BASE_URL = process.env.BASE_URL || 'http://localhost:4173';
   console.log(res);
   const count = (re) => Object.keys(res).filter(k => re.test(k)).length;
   assert.equal(count(/\/assets\/sfx\/.*\.mp3$/), 5, 'all 5 sound files requested');
-  assert.equal(count(/\/assets\/covers\//), 3, 'all 3 covers requested');
+  assert.equal(count(/\/assets\/covers\//), 4, 'all 4 covers requested');
   assert.equal(count(/\/assets\/props\//), 3, 'all 3 prop images requested');
   for (const [k, v] of Object.entries(res)) assert.match(v, /^200 (image|audio)\//, k + ' → ' + v);
   assert.deepEqual(errs, [], 'console errors/warnings');
