@@ -13,13 +13,14 @@ import { useCallback, useEffect, useState } from 'react'
  */
 const FILES = {
   'power-on': 'tv-power.mp3',     // CRT powering on (thump + static + hum)
+  'power-off': 'tv-power-off.mp3', // CRT click-off (tail of the same recording)
   lid: 'lid-flip.mp3',            // console lid hinge click
   snap: 'cartridge-insert.mp3',   // cartridge snap + thud (also on eject)
   click: 'button-click.mp3',      // controller / hardware button
-  // 'power-off' and 'boot' are synth-only for now, e.g. boot: 'boot-chime.mp3'
+  // 'boot' is synth-only for now, e.g. boot: 'boot-chime.mp3'
 }
 // Per-sound playback level (master gain still applies).
-const FILE_GAIN = { 'power-on': 0.8, lid: 1, snap: 1, click: 0.9 }
+const FILE_GAIN = { 'power-on': 0.8, 'power-off': 0.8, lid: 1, snap: 1, click: 0.9 }
 
 const STORAGE_KEY = 'secret-base:sfx'
 let ctx = null

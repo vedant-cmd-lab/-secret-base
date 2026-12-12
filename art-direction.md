@@ -180,9 +180,10 @@ Respect `prefers-reduced-motion`: replace tilts/flicker with simple fades, keep 
   over them because the art has its own HUD. Carts without `cover` in `projects.js` boot straight to slides.
 - Untouched originals of every uploaded image: `references/originals/`. The web copy of the poster has a
   third-party console wordmark painted out (see §2 originality note).
-- Sound effects: `public/assets/sfx/` — `tv-power.mp3` (power-on), `lid-flip.mp3`, `cartridge-insert.mp3`
+- Sound effects: `public/assets/sfx/` — `tv-power.mp3` (power-on), `tv-power-off.mp3`
+  (power-off: the click-off at the end of the same Suno take, 1.97–2.30s), `lid-flip.mp3`, `cartridge-insert.mp3`
   (insert + eject), `button-click.mp3`. Trimmed to one hit each, faded, peak-normalised, artwork stripped;
-  untouched originals in `references/originals/sfx/`. Power-off and the boot chime stay synthesized.
+  untouched originals in `references/originals/sfx/`. The boot chime stays synthesized.
 
 ---
 
