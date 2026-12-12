@@ -1,0 +1,57 @@
+// What the CRT displays for each system state. Copy comes from src/data/projects.js.
+import './Screens.css'
+
+export function NoSignalScreen() {
+  return (
+    <div className="scr scr-nosignal">
+      <span className="scr-pixel">AV-1</span>
+      <span className="scr-pixel scr-blink">NO SIGNAL</span>
+      <span className="scr-hint">Press POWER on the console</span>
+    </div>
+  )
+}
+
+export function MenuScreen({ cartridges, focus, onPick }) {
+  return (
+    <div className="scr scr-menu">
+      <p className="scr-pixel scr-title">SELECT CARTRIDGE</p>
+      <ul className="scr-list">
+        {cartridges.map((c, i) => (
+          <li key={c.code}>
+            <button type="button" className={`scr-item ${i === focus ? 'is-focus' : ''}`} onClick={() => onPick(i)}>
+              <span className="scr-caret" aria-hidden="true">{i === focus ? '▶' : ' '}</span>
+              <span className="scr-code" style={{ color: c.color }}>{c.code}</span>
+              <span>{c.title}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p className="scr-foot">▲▼ CHOOSE · A BOOT</p>
+    </div>
+  )
+}
+
+export function SlideScreen({ cartridge, slide }) {
+  const s = cartridge.slides[slide]
+  return (
+    <article className="scr scr-slide" style={{ '--accent': cartridge.color }}>
+      <header className="scr-slide-head">
+        <span className="scr-pixel scr-cart">{cartridge.title}</span>
+        <span className="scr-role">{cartridge.role}{cartridge.period && ` · ${cartridge.period}`}</span>
+      </header>
+      <h2 className="scr-pixel scr-heading">{s.heading}</h2>
+      <p className="scr-body">{s.body}</p>
+      {s.links && (
+        <p className="scr-links">
+          {s.links.map((l) => (
+            <a key={l.href} href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer">▶ {l.label}</a>
+          ))}
+        </p>
+      )}
+      {cartridge.url && slide === 0 && (
+        <p className="scr-links"><a href={cartridge.url} target="_blank" rel="noreferrer">▶ {cartridge.url.replace('https://', '')}</a></p>
+      )}
+      <footer className="scr-foot">◀ ▶ SLIDE · B MENU · SELECT EJECT</footer>
+    </article>
+  )
+}

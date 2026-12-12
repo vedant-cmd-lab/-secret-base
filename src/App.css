@@ -1,0 +1,71 @@
+/* Room + desk scene. Lamp key light top-left, CRT fill from centre (art-direction §5). */
+.room {
+  min-height: 100%;
+  display: flex; flex-direction: column;
+  background:
+    radial-gradient(ellipse 55% 45% at 8% 0%, rgba(255,184,107,.20), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 2px, transparent 2px 46px),
+    linear-gradient(180deg, #1b1613 0%, #14110f 60%);
+  overflow-x: hidden;
+}
+
+.skip-link {
+  position: absolute; left: 1rem; top: -3rem; z-index: 50; padding: .5rem .8rem;
+  background: var(--color-phosphor); color: #071; font-family: var(--font-pixel); font-size: 10px;
+}
+.skip-link:focus { top: 1rem; }
+
+.topbar { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.4rem; padding: 1.2rem clamp(1rem, 4vw, 3rem); }
+.topbar-name { margin: 0; font-family: var(--font-pixel); font-size: 12px; color: var(--color-phosphor); text-shadow: 0 0 8px rgba(125,255,161,.4); }
+.topbar-line { margin: 0; font-weight: 700; font-size: 15px; color: var(--color-ink); }
+.topbar-meta { margin: 0; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #8c7f6c; }
+
+.scene { flex: 1; display: flex; flex-direction: column; align-items: center; padding-top: clamp(.5rem, 2vw, 1.5rem); }
+
+.tv-slot { position: relative; width: min(92vw, 640px); z-index: 2; }
+.tv-glow {
+  position: absolute; left: 50%; bottom: -14%; width: 150%; height: 60%; transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 30%, rgba(140,255,190,.16), transparent 65%);
+  opacity: 0; transition: opacity 700ms; pointer-events: none; z-index: -1;
+}
+.tv-glow.is-on { opacity: 1; }
+
+.desk {
+  position: relative; width: 100%; margin-top: -10px; z-index: 1;
+  padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1rem, 4vw, 3rem) clamp(3rem, 6vw, 5rem);
+  background:
+    radial-gradient(ellipse 50% 70% at 10% 0%, rgba(255,184,107,.18), transparent 70%),
+    repeating-linear-gradient(176deg, rgba(0,0,0,.08) 0 3px, transparent 3px 11px, rgba(255,210,160,.03) 11px 13px, transparent 13px 29px),
+    linear-gradient(180deg, #6a4529 0%, var(--color-desk-walnut) 35%, #472c1a 100%);
+  box-shadow: inset 0 10px 18px rgba(0,0,0,.35), inset 0 -18px 0 var(--color-desk-edge), inset 0 -20px 0 rgba(255,200,150,.08);
+}
+
+.desk-items {
+  position: relative; max-width: 1040px; margin: 0 auto;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: clamp(2rem, 5vw, 4.5rem);
+}
+.console-slot { position: relative; width: clamp(280px, 38vw, 440px); }
+.controller-slot { width: clamp(240px, 28vw, 330px); }
+
+.hint-arrow { font-family: var(--font-label); font-size: 13px; }
+.hint {
+  position: absolute; top: -1.8rem; left: 18%; margin: 0;
+  font-family: var(--font-pixel); font-size: 10px; color: var(--color-phosphor-amber);
+  text-shadow: 0 0 8px rgba(255,207,90,.5); animation: scr-blink 1.2s steps(1) infinite;
+}
+.keys-hint { margin: 1.2rem 0 0; text-align: center; font-size: 11px; letter-spacing: .06em; color: rgba(244,234,216,.55); }
+
+.contact { padding: 1.4rem clamp(1rem, 4vw, 3rem); background: #120e0b; color: #a89a85; font-size: 13px; display: flex; flex-wrap: wrap; gap: .4rem 2rem; justify-content: space-between; }
+.contact p { margin: 0; }
+.contact a { color: var(--color-ink); }
+
+@media (max-width: 639px) {
+  .controller-slot { width: min(80vw, 300px); }
+  .console-slot { width: min(88vw, 360px); }
+  .keys-hint { display: none; }
+}
+
+.desk-cable { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 0; }
+.desk-cable path { fill: none; stroke-linecap: round; }
+.desk-cable-shadow { stroke: rgba(20,8,2,.45); stroke-width: 6; transform: translate(3px, 6px); filter: blur(3px); }
+.desk-cable-cord { stroke: #1e1d1b; stroke-width: 4; }
