@@ -118,15 +118,21 @@ const osd = (p) => p.locator('.crt-osd').innerText().catch(() => '');
   assert.match(await screenText(p), /Queue Up With Me/); assert.match(await osd(p), /4\/4/);
   for (const href of ['mailto:mazumdarvedant@gmail.com', 'https://linkedin.com/in/vedant-mazumdar', 'https://github.com/vedant-cmd-lab', 'https://youtube.com/@VenroXlive'])
     assert.equal(await p.locator(`.crt-screen a[href="${href}"]`).count(), 1, href);
-  ok('controller → Queue Up slide with Email, LinkedIn, GitHub, YouTube');
+  const crtCv = p.locator('.crt-screen a[href="/Vedant_Mazumdar_Resume.pdf"]');
+  assert.equal(await crtCv.count(), 1, 'CRT resume link'); assert.match(await crtCv.innerText(), /Download Resume \(PDF\)/);
+  assert.deepEqual(await crtCv.evaluate(a => [a.getAttribute('download'), a.target, a.rel]), ['Vedant_Mazumdar_Resume.pdf', '_blank', 'noopener noreferrer']);
+  ok('controller → Queue Up slide with Email, LinkedIn, Resume PDF, GitHub, YouTube');
   // every http link on the page (CRT + footer) opens in a new tab safely; mailto stays in place
   const bad = await p.evaluate(() => [...document.querySelectorAll('a[href^="http"]')].filter(a => a.target !== '_blank' || a.rel !== 'noopener noreferrer').map(a => a.href));
   assert.deepEqual(bad, []); assert.equal(await p.locator('a[href^="mailto:"][target]').count(), 0);
   ok('external links: target=_blank rel="noopener noreferrer"');
   for (const href of ['mailto:mazumdarvedant@gmail.com', 'https://linkedin.com/in/vedant-mazumdar', 'https://github.com/vedant-cmd-lab', 'https://youtube.com/@VenroXlive'])
     assert.equal(await p.locator(`#contact a[href="${href}"]`).count(), 1, 'footer ' + href);
+  // Resume download sits right after Email and LinkedIn in the skip section
+  const footCv = await p.evaluate(() => { const lis = [...document.querySelectorAll('#contact .contact-links li')]; const i = lis.findIndex(li => li.querySelector('a[href="/Vedant_Mazumdar_Resume.pdf"]')); const a = lis[i]?.querySelector('a'); return a && { i, text: a.textContent, download: a.getAttribute('download'), target: a.target, rel: a.rel, prev: lis.slice(0, i).map(li => li.querySelector('span').textContent) } });
+  assert.deepEqual(footCv, { i: 2, text: 'Download Resume (PDF)', download: 'Vedant_Mazumdar_Resume.pdf', target: '_blank', rel: 'noopener noreferrer', prev: ['Email', 'LinkedIn'] });
   assert.match(await p.locator('#contact').innerText(), /gaming since I was five/); assert.match(await p.locator('#contact').innerText(), /ASC 3/);
-  ok('skip-the-game section: bio, stats and 4 contact links');
+  ok('skip-the-game section: bio, stats, contact links + resume download');
   // View deck from the skip section: pages only, no game needed
   assert.equal(await p.locator('#contact .contact-deck-btn').count(), 2);
   const slideBefore = await osd(p);

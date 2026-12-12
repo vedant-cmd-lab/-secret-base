@@ -28,6 +28,10 @@ const BASE_URL = process.env.BASE_URL || 'http://localhost:4173';
     if (await p.evaluate(() => innerWidth >= 1200)) assert.ok(paper.every(b => b.includes('gradient')), 'poster/postcard have paper backing');
     await p.close();
   }
+  const cv = await fetch(BASE_URL + '/Vedant_Mazumdar_Resume.pdf'); const cvBuf = Buffer.from(await cv.arrayBuffer());
+  assert.equal(cv.status, 200, 'resume PDF status'); assert.match(cv.headers.get('content-type'), /^application\/pdf/, 'resume content-type');
+  assert.equal(cvBuf.subarray(0, 5).toString(), '%PDF-', 'resume is a real PDF, not the SPA fallback'); assert.ok(cvBuf.length > 50000, 'resume size');
+  console.log('resume PDF', cv.status, cv.headers.get('content-type'), cvBuf.length + ' bytes');
   const og = await fetch(BASE_URL + '/og-image.jpg'); res['/og-image.jpg'] = `${og.status} ${og.headers.get('content-type')}`;
   console.log(res);
   const count = (re) => Object.keys(res).filter(k => re.test(k)).length;

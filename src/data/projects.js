@@ -20,6 +20,7 @@ export const profile = {
   links: [
     { label: 'Email', text: 'mazumdarvedant@gmail.com', href: 'mailto:mazumdarvedant@gmail.com' },
     { label: 'LinkedIn', text: 'linkedin.com/in/vedant-mazumdar', href: 'https://linkedin.com/in/vedant-mazumdar' },
+    { label: 'Resume', text: 'Download Resume (PDF)', slideLabel: 'Download Resume (PDF)', href: '/Vedant_Mazumdar_Resume.pdf' },
     { label: 'GitHub', text: 'github.com/vedant-cmd-lab', href: 'https://github.com/vedant-cmd-lab' },
     { label: 'YouTube · VenroX', text: 'youtube.com/@VenroXlive', href: 'https://youtube.com/@VenroXlive' },
   ],
@@ -350,7 +351,7 @@ export const cartridges = [
       {
         heading: 'Queue Up With Me',
         body: "Hiring for a Founder's Office or marketing role in gaming, esports or sports? Send me an invite.",
-        links: profile.links.map((l) => ({ label: l.label, href: l.href })),
+        links: profile.links.map((l) => ({ label: l.slideLabel ?? l.label, href: l.href })),
       },
     ],
   },
