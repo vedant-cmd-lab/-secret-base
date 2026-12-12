@@ -1,20 +1,27 @@
+import Cartridge from '../Cartridge/Cartridge.jsx'
 import './NesConsole.css'
 
 /**
  * Front-loading console with a CSS-3D flip-up lid (original "SECRET BASE" branding).
- * `bayProps` is spread onto the cartridge bay so Step 3 can attach drag/drop handlers.
- * `children` render inside the bay (the inserted cartridge).
+ * `cart` is the cartridge in the bay; `cartAnim` is 'in' | 'seated' | 'out'.
+ * `dragTarget` highlights the slot while a cartridge is dragged over it.
  */
-export default function NesConsole({ power, lidOpen, onLidToggle, onPower, onReset, onEject, bayProps = {}, children }) {
+export default function NesConsole({ power, lidOpen, cart, cartAnim, dragTarget, onLidToggle, onPower, onReset, onEject }) {
   return (
-    <div className={`nes ${lidOpen ? 'is-open' : ''} ${power ? 'is-powered' : ''}`}>
+    <div className={`nes ${lidOpen ? 'is-open' : ''} ${power ? 'is-powered' : ''} ${dragTarget ? 'is-drag-target' : ''}`}>
       <div className="nes-top" aria-hidden="true" />
       <div className="nes-front grain">
         <div className="nes-upper">
-          <div className="nes-bay-wrap" {...bayProps}>
+          <div className="nes-bay-wrap">
             <div className="nes-bay" onClick={lidOpen ? onLidToggle : undefined}>
               <div className="nes-pins" aria-hidden="true" />
-              <div className="nes-slot">{children}</div>
+            </div>
+            <div className="nes-cart-mask" aria-hidden="true">
+              {cart && (
+                <div className={`nes-cart nes-cart-${cartAnim || 'seated'}`} key={cart.code}>
+                  <Cartridge cartridge={cart} />
+                </div>
+              )}
             </div>
             <button
               type="button"

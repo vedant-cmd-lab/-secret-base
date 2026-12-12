@@ -179,7 +179,12 @@ Respect `prefers-reduced-motion`: replace tilts/flicker with simple fades, keep 
 
 ## 12. Build Roadmap
 
-1. ✅ Spec + scaffold (this step)
-2. Hardware: CRT TV, console with flip-up lid, controller
-3. Cartridges, drag/click insert, boot sequence, slide player
-4. Props, sound manager, production build → Vercel
+1. ✅ Spec + scaffold
+2. ✅ Hardware: CRT TV, console with flip-up lid, controller
+3. ✅ Cartridge shelf, drag/click insert, boot sequence, slide player, synthesized SFX
+4. Props, custom `.mp3` SFX (auto-override the synth), Vercel deploy
+
+**Sound:** `src/hooks/useRetroAudio.js` synthesizes every effect with Web Audio. Any of
+`tv-power.mp3`, `lid-flip.mp3`, `cartridge-insert.mp3`, `button-click.mp3`, `boot-chime.mp3`
+placed in `public/assets/sfx/` replaces its synth recipe automatically. SFX default ON
+(unlocked on first gesture), preference saved in localStorage.

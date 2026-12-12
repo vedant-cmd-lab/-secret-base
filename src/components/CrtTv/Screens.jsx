@@ -51,7 +51,35 @@ export function SlideScreen({ cartridge, slide }) {
       {cartridge.url && slide === 0 && (
         <p className="scr-links"><a href={cartridge.url} target="_blank" rel="noreferrer">▶ {cartridge.url.replace('https://', '')}</a></p>
       )}
-      <footer className="scr-foot">◀ ▶ SLIDE · B MENU · SELECT EJECT</footer>
+      <footer className="scr-foot">◀ ▶ SLIDE · B / SELECT EJECT</footer>
     </article>
+  )
+}
+
+/** 8-bit boot: logo drops in, cartridge header reads, block progress bar fills. ~1.9s */
+export function BootScreen({ cartridge }) {
+  return (
+    <div className="scr scr-boot" style={{ '--accent': cartridge.color }}>
+      <div className="boot-logo scr-pixel">
+        <span>SECRET</span>
+        <span>BASE</span>
+      </div>
+      <p className="boot-copy scr-pixel">© VEDANT MAZUMDAR</p>
+      <div className="boot-read">
+        <p className="scr-pixel boot-line">READING {cartridge.code}</p>
+        <p className="boot-title">{cartridge.title}</p>
+        <div className="boot-bar" aria-hidden="true"><span /></div>
+      </div>
+      <div className="boot-flash" aria-hidden="true" />
+    </div>
+  )
+}
+
+/** Shown while a cartridge is on its way into the console. */
+export function InsertScreen({ cartridge }) {
+  return (
+    <div className="scr scr-insert" style={{ '--accent': cartridge?.color }}>
+      <p className="scr-pixel scr-blink">{cartridge ? `INSERTING ${cartridge.code}` : 'EJECTING…'}</p>
+    </div>
   )
 }

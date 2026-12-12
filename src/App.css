@@ -69,3 +69,38 @@
 .desk-cable path { fill: none; stroke-linecap: round; }
 .desk-cable-shadow { stroke: rgba(20,8,2,.45); stroke-width: 6; transform: translate(3px, 6px); filter: blur(3px); }
 .desk-cable-cord { stroke: #1e1d1b; stroke-width: 4; }
+
+/* ---------- top bar SFX toggle ---------- */
+.sfx-toggle {
+  margin-left: auto; display: inline-flex; align-items: center; gap: .5rem; cursor: pointer;
+  font-family: var(--font-pixel); font-size: 9px; letter-spacing: .06em; color: #cfc6b4;
+  padding: .55rem .8rem; border: 0; border-radius: 4px;
+  background: linear-gradient(180deg, #3a3633, #282523);
+  box-shadow: 0 3px 0 #120f0d, inset 0 1px 0 rgba(255,255,255,.1);
+  transition: transform 80ms ease-out, box-shadow 80ms;
+}
+.sfx-toggle:active { transform: translateY(2px); box-shadow: 0 1px 0 #120f0d; }
+.sfx-toggle:focus-visible { outline: 2px solid var(--color-phosphor); outline-offset: 2px; }
+.sfx-led { width: 7px; height: 7px; border-radius: 50%; background: #4a1512; }
+.sfx-toggle.is-on .sfx-led { background: var(--color-phosphor); box-shadow: 0 0 6px var(--color-phosphor); }
+
+/* ---------- scene top: TV + wall shelf ---------- */
+.scene-top { width: 100%; display: flex; justify-content: center; }
+.scene-side { display: none; }
+@media (min-width: 1200px) {
+  .scene { --tv-w: clamp(440px, calc((100svh - 330px) / .84), 640px); padding-top: .25rem; }
+  .scene-top { display: grid; grid-template-columns: 1fr var(--tv-w) 1fr; align-items: center; gap: 2rem; padding: 0 2rem; }
+  .scene-side { display: block; }
+  .tv-slot { width: var(--tv-w); }
+  .desk { padding-top: 1.75rem; padding-bottom: 1.5rem; }
+  .desk-items { align-items: center; }
+  .topbar { padding-top: .9rem; padding-bottom: .6rem; }
+}
+.wall-shelf { width: min(100%, 360px); margin: 0 auto 40px; }
+.shelf-hint { margin: 0 0 14px; text-align: center; font-size: 11px; letter-spacing: .06em; color: rgba(244,234,216,.55); }
+.wall-shelf .shelf-hint { margin: 22px 0 0; }
+
+.desk-rack { max-width: 1040px; margin: -.5rem auto 2.4rem; }
+@media (max-width: 639px) {
+  .desk-rack { margin: -1rem -1rem 2rem; }
+}

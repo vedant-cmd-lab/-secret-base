@@ -1,8 +1,35 @@
-// Cartridge — stub. Drag/click insertion built in Step 3 per art-direction.md §3.4.
-export default function Cartridge({ cartridge }) {
+import './Cartridge.css'
+
+/** Pixel-art icon from a list of strings ('#' = lit pixel). */
+export function PixelIcon({ rows, color }) {
+  const w = rows[0].length
+  const h = rows.length
   return (
-    <div className="font-pixel text-[10px] border border-dashed px-3 py-2" style={{ borderColor: cartridge.color, color: cartridge.color }}>
-      {cartridge.code} · {cartridge.title}
+    <svg className="cart-icon" viewBox={`0 0 ${w} ${h}`} shapeRendering="crispEdges" aria-hidden="true">
+      {rows.flatMap((r, y) => [...r].map((ch, x) => (ch === '#' ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={color} /> : null)))}
+    </svg>
+  )
+}
+
+/**
+ * Front face of a grey retro cartridge. Purely presentational; sized by its
+ * container width (all internal units are cqw of the cartridge).
+ */
+export default function Cartridge({ cartridge, className = '' }) {
+  const { code, title, color, icon } = cartridge
+  return (
+    <div className={`cart ${className}`} style={{ '--accent': color }}>
+      <div className="cart-shell">
+        <div className="cart-label">
+          <div className="cart-label-band"><span>{code}</span></div>
+          <div className="cart-label-art">
+            <PixelIcon rows={icon} color={color} />
+          </div>
+          <div className="cart-label-title">{title}</div>
+        </div>
+        <div className="cart-ridges" aria-hidden="true" />
+        <span className="cart-arrow" aria-hidden="true">▼</span>
+      </div>
     </div>
   )
 }

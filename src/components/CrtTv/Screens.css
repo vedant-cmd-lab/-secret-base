@@ -28,3 +28,22 @@
 .scr-links { display: flex; gap: 4cqw; margin: 2.4cqw 0 0; font-size: 3.6cqw; }
 .scr-links a { color: var(--accent); text-decoration: underline; text-underline-offset: .5cqw; }
 .scr-links a:hover { color: #fff; }
+
+/* ---------- 8-bit boot ---------- */
+.scr-boot { align-items: center; justify-content: center; gap: 2.4cqw; background: #000; text-align: center; text-shadow: none; }
+.boot-logo { display: flex; gap: 2.6cqw; font-size: 6.2cqw; color: var(--accent); text-shadow: .5cqw .5cqw 0 color-mix(in srgb, var(--accent) 35%, #000); animation: boot-drop 640ms steps(8) 160ms both; }
+.boot-logo span:last-child { color: #fff; text-shadow: .5cqw .5cqw 0 #444; }
+@keyframes boot-drop { from { transform: translateY(-30cqw); } to { transform: translateY(0); } }
+.boot-copy { margin: 0; font-size: max(1.5cqw, 7px); color: #9a9a9a; animation: boot-show 1ms 800ms both; }
+.boot-read { margin-top: 3cqw; display: grid; justify-items: center; gap: 1.4cqw; animation: boot-show 1ms 900ms both; }
+.boot-line { margin: 0; font-size: max(1.7cqw, 7px); color: var(--color-phosphor-amber); }
+.boot-title { margin: 0; font-size: 5cqw; color: #fff; line-height: 1; }
+.boot-bar { width: 42cqw; height: 2.6cqw; padding: .4cqw; border: .4cqw solid #fff; }
+.boot-bar span { display: block; height: 100%; background: repeating-linear-gradient(90deg, var(--accent) 0 3cqw, transparent 3cqw 3.4cqw); animation: boot-fill 760ms steps(12) 960ms both; }
+@keyframes boot-fill { from { width: 0 } to { width: 100% } }
+@keyframes boot-show { from { visibility: hidden } to { visibility: visible } }
+.boot-flash { position: absolute; inset: 0; background: #fff; opacity: 0; animation: boot-flash 260ms steps(2) 1700ms both; pointer-events: none; }
+@keyframes boot-flash { 0% { opacity: 0 } 50% { opacity: .85 } 100% { opacity: 0 } }
+
+.scr-insert { align-items: center; justify-content: center; background: #050806; }
+.scr-insert .scr-pixel { font-size: max(2.2cqw, 8px); color: var(--accent, var(--color-phosphor)); }

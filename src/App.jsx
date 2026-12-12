@@ -1,29 +1,61 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import CrtTv from './components/CrtTv/CrtTv.jsx'
-import { MenuScreen, NoSignalScreen, SlideScreen } from './components/CrtTv/Screens.jsx'
+import { BootScreen, InsertScreen, MenuScreen, NoSignalScreen, SlideScreen } from './components/CrtTv/Screens.jsx'
 import NesConsole from './components/NesConsole/NesConsole.jsx'
 import Controller from './components/Controller/Controller.jsx'
 import DeskCable from './components/Controller/DeskCable.jsx'
+import CartridgeShelf from './components/CartridgeShelf.jsx'
 import { cartridges } from './data/projects.js'
 import { useSecretBase } from './hooks/useSecretBase.js'
+import { useRetroAudio } from './hooks/useRetroAudio.js'
 import './App.css'
 
 const KEYMAP = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Enter: 'a', Escape: 'b' }
+const WIDE = '(min-width: 1200px)'
+
+function useMedia(query) {
+  return useSyncExternalStore(
+    (cb) => { const m = matchMedia(query); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb) },
+    () => matchMedia(query).matches,
+    () => false,
+  )
+}
+
+/** Hardware sounds follow state changes, so every input path sounds the same. */
+function useStateSfx(state, play) {
+  const prev = useRef(state)
+  useEffect(() => {
+    const p = prev.current
+    prev.current = state
+    if (p === state) return
+    if (p.tv !== state.tv) play(state.tv === 'on' ? 'power-on' : 'power-off')
+    if (p.lidOpen !== state.lidOpen) play('lid')
+    if (p.cartAnim !== state.cartAnim && (state.cartAnim === 'seated' || state.cartAnim === 'out')) play('snap')
+    if (p.phase !== state.phase && state.phase === 'booting') play('boot')
+  }, [state, play])
+}
 
 export default function App() {
   const { state, dispatch, press } = useSecretBase()
+  const audio = useRetroAudio()
+  const wide = useMedia(WIDE)
   const [held, setHeld] = useState(() => new Set())
-  const cart = state.loaded != null ? cartridges[state.loaded] : null
+  const sfx = audio.play
+  useStateSfx(state, sfx)
+
+  const cart = state.cart != null ? cartridges[state.cart] : null
+  const busy = state.phase === 'inserting' || state.phase === 'ejecting'
+  const click = (action) => () => { audio.play('click'); dispatch(action) }
+  const pressWithClick = (btn) => { audio.play('click'); press(btn) }
 
   // Keyboard: arrows / Enter / Esc, mirrored visually on the controller.
   useEffect(() => {
     const down = (e) => {
       const btn = KEYMAP[e.key]
       if (!btn) return
-      // Let a focused button/link handle its own Enter.
-      if (e.key === 'Enter' && e.target.closest?.('button, a')) return
+      if (e.key === 'Enter' && e.target.closest?.('button, a')) return // focused control handles its own Enter
       e.preventDefault()
-      if (!e.repeat) press(btn)
+      if (!e.repeat) { sfx('click'); press(btn) }
       setHeld((h) => new Set(h).add(btn))
     }
     const up = (e) => {
@@ -33,20 +65,39 @@ export default function App() {
     window.addEventListener('keydown', down)
     window.addEventListener('keyup', up)
     return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up) }
-  }, [press])
+  }, [press, sfx])
 
+  // What the CRT shows.
   let screen = null
   if (state.tv !== 'idle') {
     if (!state.power) screen = <NoSignalScreen />
-    else if (cart) screen = <SlideScreen cartridge={cart} slide={state.slide} />
-    else screen = <MenuScreen cartridges={cartridges} focus={state.focus} onPick={(i) => dispatch({ type: 'boot', index: i })} />
+    else if (state.phase === 'inserting') screen = <InsertScreen cartridge={cartridges[state.held ?? state.cart]} />
+    else if (state.phase === 'ejecting') screen = <InsertScreen />
+    else if (state.phase === 'booting' && cart) screen = <BootScreen cartridge={cart} />
+    else if (state.phase === 'playing' && cart) screen = <SlideScreen cartridge={cart} slide={state.slide} />
+    else screen = <MenuScreen cartridges={cartridges} focus={state.focus} onPick={(i) => dispatch({ type: 'insert', index: i })} />
   }
 
+  const showCart = cart && (state.phase === 'booting' || state.phase === 'playing')
   const osd = {
     topLeft: 'AV-1 · VEDANT MAZUMDAR',
-    topRight: state.power ? (cart ? cart.code : 'MENU') : null,
-    bottomRight: cart ? `${state.slide + 1}/${cart.slides.length}` : null,
+    topRight: state.power ? (showCart ? cart.code : state.phase === 'menu' ? 'MENU' : null) : null,
+    bottomRight: state.power && showCart && state.phase === 'playing' ? `${state.slide + 1}/${cart.slides.length}` : null,
   }
+
+  const hidden = new Set([state.cart, state.held].filter((i) => i != null))
+  const shelf = (
+    <CartridgeShelf
+      cartridges={cartridges}
+      layout={wide ? 'wall' : 'rack'}
+      hidden={hidden}
+      focus={state.focus}
+      returning={state.returning}
+      disabled={busy}
+      onInsert={(i) => dispatch({ type: 'insert', index: i })}
+      onDragHover={(over) => dispatch({ type: 'dragHover', over })}
+    />
+  )
 
   return (
     <div className="room">
@@ -56,40 +107,58 @@ export default function App() {
         <p className="topbar-name">VEDANT MAZUMDAR</p>
         <p className="topbar-line">I turn consumer behaviour into strategy.</p>
         <p className="topbar-meta">Marketing · Gaming · Esports · Sports Business</p>
+        <button type="button" className={`sfx-toggle ${audio.enabled ? 'is-on' : ''}`} onClick={audio.toggle} aria-pressed={audio.enabled}>
+          <span className="sfx-led" aria-hidden="true" />SFX {audio.enabled ? 'ON' : 'OFF'}
+        </button>
       </header>
 
       <main className="scene">
-        <div className="tv-slot">
-          <div className={`tv-glow ${state.tv === 'on' ? 'is-on' : ''}`} aria-hidden="true" />
-          <CrtTv
-            state={state.tv}
-            osd={osd}
-            contentKey={`${state.power}-${state.loaded}-${state.slide}-${state.resets}`}
-            onPower={() => dispatch({ type: 'tvPower' })}
-            onChannelUp={() => dispatch({ type: 'next' })}
-            onChannelDown={() => dispatch({ type: 'prev' })}
-          >
-            {screen}
-          </CrtTv>
+        <div className="scene-top">
+          <div className="scene-side scene-left" aria-hidden="true" />
+          <div className="tv-slot">
+            <div className={`tv-glow ${state.tv === 'on' ? 'is-on' : ''}`} aria-hidden="true" />
+            <CrtTv
+              state={state.tv}
+              osd={osd}
+              contentKey={`${state.power}-${state.phase}-${state.cart}-${state.slide}`}
+              onPower={click({ type: 'tvPower' })}
+              onChannelUp={click({ type: 'next' })}
+              onChannelDown={click({ type: 'prev' })}
+            >
+              {screen}
+            </CrtTv>
+          </div>
+          <div className="scene-side scene-right">
+            {wide && <div className="wall-shelf">{shelf}<p className="shelf-hint">Drag a cartridge into the console — or just click it</p></div>}
+          </div>
         </div>
 
         <section className="desk" aria-label="Desk">
+          {!wide && (
+            <div className="desk-rack">
+              <p className="shelf-hint">Tap a cartridge to play · or drag it into the console</p>
+              {shelf}
+            </div>
+          )}
           <div className="desk-items">
             <DeskCable />
             <div className="console-slot">
-              {!state.power && <p className="hint" aria-hidden="true">PRESS POWER <span className="hint-arrow">↓</span></p>}
+              {!state.power && state.cart == null && state.held == null && <p className="hint" aria-hidden="true">PRESS POWER <span className="hint-arrow">↓</span></p>}
               <NesConsole
                 power={state.power}
                 lidOpen={state.lidOpen}
-                onLidToggle={() => dispatch({ type: 'lid' })}
-                onPower={() => dispatch({ type: 'consolePower' })}
-                onReset={() => dispatch({ type: 'reset' })}
-                onEject={() => dispatch({ type: 'eject' })}
+                cart={cart}
+                cartAnim={state.cartAnim}
+                dragTarget={state.dragHover}
+                onLidToggle={click({ type: 'lid' })}
+                onPower={click({ type: 'consolePower' })}
+                onReset={click({ type: 'reset' })}
+                onEject={click({ type: 'eject' })}
               />
             </div>
             <div className="controller-slot">
-              <Controller onButton={press} active={held} />
-              <p className="keys-hint">← → slides · ↑ ↓ choose · Enter boot · Esc back</p>
+              <Controller onButton={pressWithClick} active={held} />
+              <p className="keys-hint">← → slides · ↑ ↓ choose · Enter play · Esc eject</p>
             </div>
           </div>
         </section>

@@ -1,0 +1,56 @@
+/* Cartridge shelf: wooden planks with carts standing face-out. */
+.shelf { position: relative; }
+.shelf-row { position: relative; }
+.shelf-slots { display: grid; gap: clamp(8px, 1vw, 14px); align-items: end; position: relative; z-index: 1; }
+.shelf-plank {
+  height: 14px; margin: -3px -10px 0; border-radius: 2px;
+  background: linear-gradient(180deg, #8a5a36 0%, #6b4327 45%, #4a2d19 100%);
+  box-shadow: 0 10px 14px rgba(20,8,2,.55), inset 0 1px 0 rgba(255,220,180,.25);
+}
+
+.shelf-wall .shelf-row + .shelf-row { margin-top: 26px; }
+.shelf-wall .shelf-slots { grid-template-columns: repeat(3, 1fr); padding: 0 4px; }
+.shelf-wall .shelf-row:last-child .shelf-slots { grid-template-columns: repeat(3, 1fr); }
+.shelf-wall .shelf-row:last-child .shelf-slots > :first-child { grid-column: 1; }
+
+.shelf-rack { width: 100%; }
+.shelf-rack .shelf-row { width: max-content; margin: 0 auto; padding: 0 12px; }
+.shelf-rack .shelf-slots { grid-auto-flow: column; grid-auto-columns: clamp(82px, 11vw, 108px); }
+
+.shelf-slot { position: relative; }
+.shelf-cart {
+  display: block; width: 100%; padding: 0; border: 0; background: none; cursor: grab;
+  touch-action: pan-x; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  transform-origin: 50% 100%;
+  transition: transform 200ms cubic-bezier(.2,.8,.2,1), filter 200ms;
+  filter: drop-shadow(0 6px 6px rgba(20,8,2,.5));
+}
+.shelf-slot:nth-child(odd) .shelf-cart { transform: rotate(-1.2deg); }
+.shelf-slot:nth-child(2n) .shelf-cart { transform: rotate(1deg); }
+.shelf-cart:hover, .shelf-cart.is-focus { transform: translateY(-8px) rotate(0deg); filter: drop-shadow(0 14px 10px rgba(20,8,2,.55)); }
+.shelf-cart.is-focus { filter: drop-shadow(0 14px 10px rgba(20,8,2,.55)) drop-shadow(0 0 6px color-mix(in srgb, var(--color-phosphor) 50%, transparent)); }
+.shelf-cart:active { cursor: grabbing; }
+.shelf-cart:focus-visible { outline: 2px solid var(--color-phosphor); outline-offset: 4px; border-radius: 4px; }
+.shelf-cart:disabled { cursor: default; }
+.shelf-cart.is-returning { animation: shelf-return 420ms cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes shelf-return { from { transform: translateY(-40px) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.shelf-empty {
+  aspect-ratio: .9; border-radius: 4px; display: grid; place-items: end center; padding-bottom: 12%;
+  border: 2px dashed rgba(244,234,216,.16); background: rgba(0,0,0,.18);
+  font-family: var(--font-pixel); font-size: 8px; color: rgba(244,234,216,.3);
+}
+
+.shelf-ghost {
+  position: fixed; z-index: 100; pointer-events: none;
+  transform: translate(-50%, -40%) rotate(-7deg) scale(1.06);
+  filter: drop-shadow(0 24px 18px rgba(10,4,0,.55));
+  transition: transform 160ms ease-out;
+}
+.shelf-ghost.is-over { transform: translate(-50%, -40%) rotate(0deg) scale(.96); filter: drop-shadow(0 0 14px rgba(125,255,161,.6)) drop-shadow(0 18px 14px rgba(10,4,0,.5)); }
+
+@media (max-width: 639px) {
+  .shelf-rack { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 14px 0 4px; }
+  .shelf-rack::-webkit-scrollbar { display: none; }
+  .shelf-rack .shelf-slots { grid-auto-columns: 92px; }
+}

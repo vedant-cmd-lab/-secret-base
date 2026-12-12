@@ -4,6 +4,18 @@
 export const cartridges = [
   {
     code: 'PRJ-01',
+    icon: [
+      '...........',
+      '.#########.',
+      '.#########.',
+      '.#########.',
+      '###########',
+      '##.#####.##',
+      '###########',
+      '###########',
+      '.#.......#.',
+      '...........',
+    ],
     title: 'PEPPERFRY CX',
     role: '1st Runner Up · Team Pitch Lead',
     period: "Oct '26",
@@ -15,7 +27,7 @@ export const cartridges = [
       },
       {
         heading: 'Strategy',
-        body: 'Benchmarked Pepperfry against 18–20 NCR furniture retailers across 7 touchpoints, from store to delivery; built a Furniture Experience Index using evoked set, attitude, attribution, and decision-rule frameworks.',
+        body: 'Benchmarked Pepperfry against 18–20 NCR furniture retailers across 7 touchpoints, from store to delivery; built a Furniture Experience Index on evoked set, attitude, attribution, and decision-rule frameworks.',
       },
       {
         heading: 'Outcome',
@@ -25,6 +37,18 @@ export const cartridges = [
   },
   {
     code: 'PRJ-02',
+    icon: [
+      '...........',
+      '.#########.',
+      '###########',
+      '###########',
+      '##.##.##.##',
+      '###########',
+      '.#########.',
+      '..##.......',
+      '.##........',
+      '...........',
+    ],
     title: 'PLAYLEAD AI',
     role: 'Founder & Builder',
     period: "Sep '26–Present",
@@ -32,11 +56,11 @@ export const cartridges = [
     slides: [
       {
         heading: 'Product',
-        body: 'Vertical SaaS AI admissions assistant built for sports academies across 17 sports.',
+        body: 'Vertical SaaS AI admissions assistant built and deployed for sports academies across 17 sports.',
       },
       {
         heading: 'Workflow',
-        body: 'Designed Hot/Warm/Cold lead scoring, a New-to-Converted pipeline, and human handoff in both English and Hinglish.',
+        body: 'Designed Hot/Warm/Cold lead scoring, a New-to-Converted pipeline, and human handoff in English and Hinglish.',
       },
       {
         heading: 'Pricing & GTM',
@@ -46,6 +70,18 @@ export const cartridges = [
   },
   {
     code: 'PRJ-03',
+    icon: [
+      '...........',
+      '...........',
+      '.#########.',
+      '###.#######',
+      '##...###.##',
+      '###.###.###',
+      '.#########.',
+      '..##...##..',
+      '...........',
+      '...........',
+    ],
     title: 'GAMECRAFT ACADEMY',
     role: 'Founder',
     period: "Sep '26–Present",
@@ -57,7 +93,7 @@ export const cartridges = [
       },
       {
         heading: 'GTM & Pivots',
-        body: "Built the full GTM (need gap, STP, marketing mix, launch) and pivoted twice after stress-testing compliance against India's 2025 Online Gaming Act and weak market claims.",
+        body: "Built the full GTM (need gap, STP, marketing mix, launch) and pivoted twice after testing compliance against India's 2025 Online Gaming Act and weak market claims.",
       },
       {
         heading: 'Validation',
@@ -67,6 +103,18 @@ export const cartridges = [
   },
   {
     code: 'PRJ-04',
+    icon: [
+      '....###....',
+      '...#####...',
+      '..#######..',
+      '.#########.',
+      '.....#.....',
+      '.....#.....',
+      '.....#.....',
+      '...#####...',
+      '..#######..',
+      '...........',
+    ],
     title: 'AFTERHOURS',
     role: 'Co-Founder',
     period: "Jun–Sep '26",
@@ -89,6 +137,18 @@ export const cartridges = [
   },
   {
     code: 'BIOS',
+    icon: [
+      '###########',
+      '#.........#',
+      '#.#.......#',
+      '#..#......#',
+      '#.#..###..#',
+      '#.........#',
+      '###########',
+      '....###....',
+      '..#######..',
+      '...........',
+    ],
     title: 'VEDANT.EXE',
     role: 'About · AI Builds · Contact',
     period: '',
