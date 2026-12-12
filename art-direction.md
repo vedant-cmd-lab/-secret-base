@@ -234,10 +234,11 @@ Respect `prefers-reduced-motion`: replace tilts/flicker with simple fades, keep 
 2. ✅ Hardware: CRT TV, console with flip-up lid, controller
 3. ✅ Cartridge shelf, drag/click insert, boot sequence, slide player, synthesized SFX
 4. ✅ Props, recorded `.mp3` SFX (synth as fallback), Career Mode content, lighting & craft pass
-5. ✅ Live on Vercel: **https://vedant-secret-base.vercel.app** (project `vedant-secret-base`, team `ved`).
-   Every push to `main` deploys to production; production is public, preview deployments stay behind
-   Vercel login. `og:url`, `og:image`, `twitter:image` and the canonical link use this domain: update all
-   four if a custom domain is added.
+5. ✅ Live at **https://vedantmazumdar.com** (registered at Namecheap; DNS: `A @ 216.198.79.1`,
+   `A @ 64.29.17.1`, `CNAME www a20cfc7bb8bff463.vercel-dns-017.com.`; `www` 308-redirects to the apex).
+   Hosted on Vercel (project `vedant-secret-base`, team `ved`); `https://vedant-secret-base.vercel.app`
+   still serves the same build. Every push to `main` deploys to production; preview deployments stay
+   behind Vercel login. `og:url`, `og:image`, `twitter:image` and the canonical link use the custom domain.
 
 **Tests:** `npm run test:e2e` builds, serves `dist` on :4173 and runs the suite in `tests/` (state machine,
 49 interaction checks on desktop / tablet / touch mobile, sound effects, assets + link-preview tags,
