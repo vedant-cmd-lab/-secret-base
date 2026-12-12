@@ -1,20 +1,25 @@
 import { useCallback, useEffect, useState } from 'react'
 
 /*
- * Retro SFX with zero asset dependencies.
+ * Retro SFX: recorded MP3s first, Web Audio synth as the fallback.
  *
- * Every sound is synthesized with the Web Audio API. On first unlock we also
- * look for real recordings in /public/assets/sfx/; any file that exists (and is
- * actually audio) overrides its synth recipe automatically — no code changes.
+ * The recordings in /public/assets/sfx/ are fetched and decoded as soon as the
+ * page is idle (decoding uses an OfflineAudioContext, so it needs no user
+ * gesture). Until a file is ready — or if it fails to load — the matching synth
+ * recipe below plays instead, so every interaction always makes a sound.
+ *
+ * To record more: drop an MP3 into /public/assets/sfx/ and map it here.
+ * (Only listed files are requested, so a missing optional file never 404s.)
  */
 const FILES = {
-  'power-on': 'tv-power.mp3',
-  'power-off': 'tv-power.mp3',
-  lid: 'lid-flip.mp3',
-  snap: 'cartridge-insert.mp3',
-  click: 'button-click.mp3',
-  boot: 'boot-chime.mp3',
+  'power-on': 'tv-power.mp3',     // CRT powering on (thump + static + hum)
+  lid: 'lid-flip.mp3',            // console lid hinge click
+  snap: 'cartridge-insert.mp3',   // cartridge snap + thud (also on eject)
+  click: 'button-click.mp3',      // controller / hardware button
+  // 'power-off' and 'boot' are synth-only for now, e.g. boot: 'boot-chime.mp3'
 }
+// Per-sound playback level (master gain still applies).
+const FILE_GAIN = { 'power-on': 0.8, lid: 1, snap: 1, click: 0.9 }
 
 const STORAGE_KEY = 'secret-base:sfx'
 let ctx = null
@@ -39,22 +44,28 @@ function ensureContext() {
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
     const d = noiseBuf.getChannelData(0)
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
-    loadOverrides()
   }
   if (ctx.state === 'suspended') ctx.resume()
   return ctx
 }
 
-async function loadOverrides() {
+/** Fetch + decode every mapped file once. AudioBuffers work in any context. */
+let loading = null
+function loadFiles() {
+  if (loading || typeof window === 'undefined') return loading
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext
+  if (!OAC) return (loading = Promise.resolve())
+  const decoder = new OAC(1, 1, 44100)
   const base = import.meta.env.BASE_URL || '/'
-  await Promise.all([...new Set(Object.values(FILES))].map(async (file) => {
+  loading = Promise.all([...new Set(Object.values(FILES))].map(async (file) => {
     try {
       const res = await fetch(`${base}assets/sfx/${file}`)
       // Dev servers answer missing files with index.html — only accept real audio.
       if (!res.ok || !(res.headers.get('content-type') || '').startsWith('audio')) return
-      buffers[file] = await ctx.decodeAudioData(await res.arrayBuffer())
+      buffers[file] = await decoder.decodeAudioData(await res.arrayBuffer())
     } catch { /* keep the synth */ }
   }))
+  return loading
 }
 
 /* ---------- synth building blocks ---------- */
@@ -125,17 +136,19 @@ const SYNTH = {
   },
 }
 
-function playBuffer(buf) {
+function playBuffer(buf, gain = 1) {
   const src = ctx.createBufferSource()
   src.buffer = buf
-  src.connect(master)
+  const g = ctx.createGain()
+  g.gain.value = gain
+  src.connect(g).connect(master)
   src.start()
 }
 
 export function playSfx(name) {
   if (!enabled || !ensureContext()) return
   const buf = buffers[FILES[name]]
-  if (buf) playBuffer(buf)
+  if (buf) playBuffer(buf, FILE_GAIN[name])
   else SYNTH[name]?.()
 }
 
@@ -151,6 +164,12 @@ function installUnlock() {
   window.addEventListener('keydown', unlock, true)
 }
 installUnlock()
+
+// Start loading the recordings once the page has settled.
+if (typeof window !== 'undefined') {
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 300))
+  idle(() => loadFiles())
+}
 
 export function useRetroAudio() {
   const [on, setOn] = useState(enabled)

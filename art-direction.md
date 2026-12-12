@@ -180,7 +180,9 @@ Respect `prefers-reduced-motion`: replace tilts/flicker with simple fades, keep 
   over them because the art has its own HUD. Carts without `cover` in `projects.js` boot straight to slides.
 - Untouched originals of every uploaded image: `references/originals/`. The web copy of the poster has a
   third-party console wordmark painted out (see §2 originality note).
-- Sound effects: `public/assets/sfx/` (`tv-power.mp3`, `lid-flip.mp3`, `cartridge-insert.mp3`, `button-click.mp3`)
+- Sound effects: `public/assets/sfx/` — `tv-power.mp3` (power-on), `lid-flip.mp3`, `cartridge-insert.mp3`
+  (insert + eject), `button-click.mp3`. Trimmed to one hit each, faded, peak-normalised, artwork stripped;
+  untouched originals in `references/originals/sfx/`. Power-off and the boot chime stay synthesized.
 
 ---
 
@@ -191,7 +193,7 @@ Respect `prefers-reduced-motion`: replace tilts/flicker with simple fades, keep 
 3. ✅ Cartridge shelf, drag/click insert, boot sequence, slide player, synthesized SFX
 4. Props, custom `.mp3` SFX (auto-override the synth), Vercel deploy
 
-**Sound:** `src/hooks/useRetroAudio.js` synthesizes every effect with Web Audio. Any of
-`tv-power.mp3`, `lid-flip.mp3`, `cartridge-insert.mp3`, `button-click.mp3`, `boot-chime.mp3`
-placed in `public/assets/sfx/` replaces its synth recipe automatically. SFX default ON
+**Sound:** `src/hooks/useRetroAudio.js` plays the recorded MP3s (preloaded and decoded at page
+idle, before any click) and falls back to Web Audio synth recipes if a file is missing or still
+loading. To add a recording, put it in `public/assets/sfx/` and map it in `FILES`. SFX default ON
 (unlocked on first gesture), preference saved in localStorage.
