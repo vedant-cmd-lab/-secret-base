@@ -220,7 +220,16 @@ Respect `prefers-reduced-motion`: replace tilts/flicker with simple fades, keep 
 1. ✅ Spec + scaffold
 2. ✅ Hardware: CRT TV, console with flip-up lid, controller
 3. ✅ Cartridge shelf, drag/click insert, boot sequence, slide player, synthesized SFX
-4. Props, custom `.mp3` SFX (auto-override the synth), Vercel deploy
+4. ✅ Props, recorded `.mp3` SFX (synth as fallback), Career Mode content, lighting & craft pass
+5. ✅ Live on Vercel: **https://vedant-secret-base.vercel.app** (project `vedant-secret-base`, team `ved`).
+   Every push to `main` deploys to production; production is public, preview deployments stay behind
+   Vercel login. `og:url`, `og:image`, `twitter:image` and the canonical link use this domain: update all
+   four if a custom domain is added.
+
+**Tests:** `npm run test:e2e` builds, serves `dist` on :4173 and runs the suite in `tests/` (state machine,
+49 interaction checks on desktop / tablet / touch mobile, sound effects, assets + link-preview tags,
+above-the-fold). Run it after any visual or content change. First run on a new machine:
+`npx playwright install chromium`.
 
 **Sound:** `src/hooks/useRetroAudio.js` plays the recorded MP3s (preloaded and decoded at page
 idle, before any click) and falls back to Web Audio synth recipes if a file is missing or still
