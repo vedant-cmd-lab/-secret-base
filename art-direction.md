@@ -97,6 +97,8 @@ A slide can also be a **deck page** (`deck: { src, alt, page }`): the real compe
 tube with the CRT glass over it. A / Enter / click opens it full screen (`DeckViewer`); ← → keep moving through
 the cart's slides, and Esc / Enter / ✕ close it. MATCH-01 and MATCH-02 carry four pages each, placed between
 the copy slides so the story reads Brief → deck cover → pitch/strategy → evidence pages → Result.
+The "Skip the game" footer lists every cart with deck pages under **Case decks**; *View deck* opens the same
+viewer paging through that deck's pages only, without touching the console's state.
 The wall shelf (≥1200px) holds three per plank (3 · 3 · 2); below that the desk rack is one row that scrolls sideways.
 Content is the source of truth in `projects.js`; components never hard-code copy.
 

@@ -2,13 +2,15 @@ import { useEffect, useRef } from 'react'
 import './DeckViewer.css'
 
 /**
- * Full-screen view of a deck page from a cartridge. Opened with A / Enter / click on a deck slide.
- * While open it owns the keyboard: ← → move through the cartridge's slides, Esc / Enter / B close.
+ * Full-screen view of one deck page. Used two ways:
+ *  - in the game: A / Enter / click on a deck slide; ← → move through the cartridge's slides
+ *  - from "Skip the game": ← → move through that cartridge's deck pages only
+ * While open it owns the keyboard: ← → navigate, Esc / Enter close.
+ * `page` is a slide with a `deck` ({ src, alt, page }); `pos` is 1-based, out of `total`.
  */
-export default function DeckViewer({ cartridge, slide, onNav, onClose }) {
-  const s = cartridge.slides[slide]
+export default function DeckViewer({ cartridge, page, pos, total, onNav, onClose }) {
+  const s = page
   const closeRef = useRef(null)
-  const last = cartridge.slides.length - 1
 
   useEffect(() => {
     const prevFocus = document.activeElement
@@ -48,9 +50,9 @@ export default function DeckViewer({ cartridge, slide, onNav, onClose }) {
         <figcaption className="deck-viewer-rotate">Turn your phone sideways for a bigger view</figcaption>
       </figure>
       <div className="deck-viewer-nav" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="deck-viewer-btn" onClick={() => onNav(-1)} disabled={slide === 0} aria-label="Previous slide">◀ PREV</button>
-        <span className="deck-viewer-count">{slide + 1}/{last + 1}</span>
-        <button type="button" className="deck-viewer-btn" onClick={() => onNav(1)} disabled={slide === last} aria-label="Next slide">NEXT ▶</button>
+        <button type="button" className="deck-viewer-btn" onClick={() => onNav(-1)} disabled={pos <= 1} aria-label="Previous slide">◀ PREV</button>
+        <span className="deck-viewer-count">{pos}/{total}</span>
+        <button type="button" className="deck-viewer-btn" onClick={() => onNav(1)} disabled={pos >= total} aria-label="Next slide">NEXT ▶</button>
       </div>
     </div>
   )

@@ -63,6 +63,15 @@ export default function App() {
     dispatch({ type: dir > 0 ? 'next' : 'prev' })
     setZoomAt(cart.slides[j].deck ? j : null)
   }, [cart, state.slide, dispatch, sfx])
+  // "Skip the game" → View deck: the same viewer, paging through only that cartridge's deck pages.
+  const [skipDeck, setSkipDeck] = useState(null) // { cart: index, i: page index }
+  const skipCart = skipDeck ? cartridges[skipDeck.cart] : null
+  const skipPages = skipCart ? skipCart.slides.filter((sl) => sl.deck) : []
+  const closeSkip = useCallback(() => setSkipDeck(null), [])
+  const navSkip = useCallback((dir) => setSkipDeck((d) => {
+    const n = cartridges[d.cart].slides.filter((sl) => sl.deck).length
+    return { ...d, i: Math.min(Math.max(d.i + dir, 0), n - 1) }
+  }), [])
   const pressBtn = (btn) => {
     if ((btn === 'a' || btn === 'start') && deckAt != null) openZoom()
     else press(btn)
@@ -200,7 +209,15 @@ export default function App() {
         </section>
       </main>
 
-      {zoomed && <DeckViewer cartridge={cart} slide={state.slide} onNav={navZoom} onClose={closeZoom} />}
+      {zoomed && (
+        <DeckViewer cartridge={cart} page={cart.slides[state.slide]} pos={state.slide + 1} total={cart.slides.length} onNav={navZoom} onClose={closeZoom} />
+      )}
+      {skipCart && (
+        <DeckViewer
+          cartridge={skipCart} page={skipPages[skipDeck.i]} pos={skipDeck.i + 1} total={skipPages.length}
+          onNav={navSkip} onClose={closeSkip}
+        />
+      )}
 
       <footer id="contact" className="contact" aria-labelledby="contact-title">
         <div className="contact-inner">
@@ -209,6 +226,22 @@ export default function App() {
             <h2 id="contact-title" className="contact-name">{profile.name}</h2>
             <p className="contact-tagline">{profile.tagline}</p>
             <p className="contact-bio">{profile.bio}</p>
+            <div className="contact-decks">
+              <p className="contact-label">Case decks</p>
+              <ul>
+                {cartridges.map((c, ci) => {
+                  const n = c.slides.filter((sl) => sl.deck).length
+                  return n > 0 && (
+                    <li key={c.code}>
+                      <span className="contact-deck-name">{c.title}{c.badge && <b style={{ color: c.color }}> · {c.badge}</b>}</span>
+                      <button type="button" className="contact-deck-btn" onClick={() => setSkipDeck({ cart: ci, i: 0 })} aria-label={`View deck: ${c.title}, ${n} pages`}>
+                        View deck <span aria-hidden="true">({n} pages) →</span>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
           </div>
           <div className="contact-side">
             <ul className="contact-stats" aria-label="Career Mode stats">

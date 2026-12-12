@@ -127,6 +127,20 @@ const osd = (p) => p.locator('.crt-osd').innerText().catch(() => '');
     assert.equal(await p.locator(`#contact a[href="${href}"]`).count(), 1, 'footer ' + href);
   assert.match(await p.locator('#contact').innerText(), /gaming since I was five/); assert.match(await p.locator('#contact').innerText(), /ASC 3/);
   ok('skip-the-game section: bio, stats and 4 contact links');
+  // View deck from the skip section: pages only, no game needed
+  assert.equal(await p.locator('#contact .contact-deck-btn').count(), 2);
+  const slideBefore = await osd(p);
+  await p.click('#contact button[aria-label^="View deck: PEPPERFRY"]'); await p.waitForTimeout(250);
+  assert.match(await p.locator('.deck-viewer').textContent(), /PEPPERFRY CX.*Cover.*1\/4/);
+  await p.click('.deck-viewer button[aria-label="Next slide"]'); await p.waitForTimeout(150);
+  await p.keyboard.press('ArrowRight'); await p.waitForTimeout(150);
+  assert.match(await p.locator('.deck-viewer').textContent(), /Where the Gap Is.*3\/4/);
+  await p.screenshot({ path: out + '08b-skip-deck-viewer.png' });
+  await p.keyboard.press('Escape'); await p.waitForTimeout(250);
+  assert.equal(await p.locator('.deck-viewer').count(), 0);
+  assert.equal(await p.evaluate(() => document.activeElement.getAttribute('aria-label')), 'View deck: PEPPERFRY CX, 4 pages');
+  assert.equal(await osd(p), slideBefore, 'game state untouched');
+  ok('skip section: View deck opens deck pages only, arrows page, Esc returns focus, game untouched');
   assert.match(await p.title(), /Career Mode 2026-27/); ok('page title updated');
   await p.screenshot({ path: out + '07-connect.png' });
 
