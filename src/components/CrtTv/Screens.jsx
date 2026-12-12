@@ -1,4 +1,5 @@
 // What the CRT displays for each system state. Copy comes from src/data/projects.js.
+import { linkProps } from '../../utils/links.js'
 import './Screens.css'
 
 export function NoSignalScreen() {
@@ -11,7 +12,7 @@ export function NoSignalScreen() {
   )
 }
 
-export function MenuScreen({ cartridges, focus, onPick }) {
+export function MenuScreen({ cartridges, focus, onPick, stats }) {
   return (
     <div className="scr scr-menu">
       <p className="scr-pixel scr-title">SELECT CARTRIDGE</p>
@@ -26,6 +27,13 @@ export function MenuScreen({ cartridges, focus, onPick }) {
           </li>
         ))}
       </ul>
+      {stats && (
+        <ul className="scr-stats" aria-label="Player stats">
+          {stats.map((s) => (
+            <li key={s.label}><b className="scr-pixel">{s.value}</b> {s.short}</li>
+          ))}
+        </ul>
+      )}
       <p className="scr-foot">▲▼ CHOOSE · A BOOT</p>
     </div>
   )
@@ -33,23 +41,34 @@ export function MenuScreen({ cartridges, focus, onPick }) {
 
 export function SlideScreen({ cartridge, slide }) {
   const s = cartridge.slides[slide]
+  const dense = s.items || s.chips
   return (
-    <article className="scr scr-slide" style={{ '--accent': cartridge.color }}>
+    <article className={`scr scr-slide ${dense ? 'is-dense' : ''}`} style={{ '--accent': cartridge.color }}>
       <header className="scr-slide-head">
         <span className="scr-pixel scr-cart">{cartridge.title}</span>
-        <span className="scr-role">{cartridge.role}{cartridge.period && ` · ${cartridge.period}`}</span>
+        <span className="scr-role">
+          {cartridge.badge && <b className="scr-badge scr-pixel">{cartridge.badge}</b>}
+          {cartridge.role}
+        </span>
       </header>
       <h2 className="scr-pixel scr-heading">{s.heading}</h2>
-      <p className="scr-body">{s.body}</p>
+      {s.body && <p className="scr-body">{s.body}</p>}
+      {s.items && (
+        <ul className={`scr-items ${s.grid ? 'is-grid' : ''}`}>
+          {s.items.map((it) => (
+            <li key={it.label}><b className="scr-pixel">{it.label}</b><span>{it.text}</span></li>
+          ))}
+        </ul>
+      )}
+      {s.chips && (
+        <ul className="scr-chips">
+          {s.chips.map((c) => <li key={c}>{c}</li>)}
+        </ul>
+      )}
       {s.links && (
         <p className="scr-links">
-          {s.links.map((l) => (
-            <a key={l.href} href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer">▶ {l.label}</a>
-          ))}
+          {s.links.map((l) => <a key={l.href} {...linkProps(l.href)}>▶ {l.label}</a>)}
         </p>
-      )}
-      {cartridge.url && slide === 0 && (
-        <p className="scr-links"><a href={cartridge.url} target="_blank" rel="noreferrer">▶ {cartridge.url.replace('https://', '')}</a></p>
       )}
       <footer className="scr-foot">◀ ▶ SLIDE · B / SELECT EJECT</footer>
     </article>

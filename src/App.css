@@ -16,9 +16,8 @@
 .skip-link:focus { top: 1rem; }
 
 .topbar { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.4rem; padding: 1.2rem clamp(1rem, 4vw, 3rem); }
-.topbar-name { margin: 0; font-family: var(--font-pixel); font-size: 12px; color: var(--color-phosphor); text-shadow: 0 0 8px rgba(125,255,161,.4); }
-.topbar-line { margin: 0; font-weight: 700; font-size: 15px; color: var(--color-ink); }
-.topbar-meta { margin: 0; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #8c7f6c; }
+.topbar-name { margin: 0; font-weight: 400; font-family: var(--font-pixel); font-size: 12px; color: var(--color-phosphor); text-shadow: 0 0 8px rgba(125,255,161,.4); }
+.topbar-line { margin: 0; font-weight: 500; font-size: 14px; color: var(--color-ink); max-width: 62ch; }
 
 .scene { flex: 1; display: flex; flex-direction: column; align-items: center; padding-top: clamp(.5rem, 2vw, 1.5rem); }
 
@@ -55,9 +54,29 @@
 }
 .keys-hint { margin: 1.2rem 0 0; text-align: center; font-size: 11px; letter-spacing: .06em; color: rgba(244,234,216,.55); }
 
-.contact { padding: 1.4rem clamp(1rem, 4vw, 3rem); background: #120e0b; color: #a89a85; font-size: 13px; display: flex; flex-wrap: wrap; gap: .4rem 2rem; justify-content: space-between; }
+/* ---------- "Skip the game": the whole profile, no console needed ---------- */
+.contact { padding: clamp(2rem, 5vw, 3.5rem) clamp(1rem, 4vw, 3rem) 1.4rem; background: #120e0b; color: #b5a891; border-top: 1px solid rgba(244,234,216,.06); }
+.contact-inner { max-width: 1100px; margin: 0 auto; display: grid; gap: 2rem 4rem; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
 .contact p { margin: 0; }
-.contact a { color: var(--color-ink); }
+.contact-kicker { font-family: var(--font-pixel); font-size: 9px; letter-spacing: .08em; color: var(--color-phosphor-amber); text-transform: uppercase; }
+.contact-name { margin: .8rem 0 .5rem; font-family: var(--font-pixel); font-weight: 400; font-size: clamp(16px, 2vw, 22px); line-height: 1.3; color: var(--color-phosphor); text-shadow: 0 0 10px rgba(125,255,161,.35); }
+.contact-tagline { font-weight: 700; font-size: 17px; line-height: 1.35; color: var(--color-ink); }
+.contact-bio { margin-top: 1rem !important; font-size: 15px; line-height: 1.6; max-width: 62ch; }
+.contact-stats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+.contact-stats li { display: grid; gap: .35rem; padding: .8rem .9rem; background: #1b1511; border: 1px solid rgba(244,234,216,.08); border-radius: 4px; }
+.contact-stats b { font-family: var(--font-pixel); font-weight: 400; font-size: 14px; color: var(--color-phosphor); }
+.contact-stats span { font-size: 12px; line-height: 1.35; }
+.contact-links { list-style: none; margin: 1.4rem 0 0; padding: 0; display: grid; gap: .55rem; }
+.contact-links li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 1rem; align-items: baseline; font-size: 14px; }
+.contact-links span { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #8c7f6c; }
+.contact-links a { color: var(--color-ink); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.contact-links a:hover { color: var(--color-phosphor); }
+.contact a:focus-visible { outline: 2px solid var(--color-phosphor); outline-offset: 3px; }
+.contact-fine { max-width: 1100px; margin: 2.4rem auto 0 !important; font-size: 11px; letter-spacing: .06em; color: #6f6455; }
+@media (max-width: 799px) {
+  .contact-inner { grid-template-columns: 1fr; }
+  .contact-links li { grid-template-columns: 1fr; gap: .15rem; }
+}
 
 @media (max-width: 639px) {
   .controller-slot { width: min(80vw, 300px); }
@@ -95,8 +114,11 @@
   .desk { padding-top: 1.75rem; padding-bottom: 1.5rem; }
   .desk-items { align-items: center; }
   .topbar { padding-top: .9rem; padding-bottom: .6rem; }
+  .topbar-line { max-width: none; }
 }
 .wall-shelf { width: min(100%, 360px); margin: 0 auto 40px; }
+/* Three planks of carts must never be taller than the TV beside them (keeps the console above the fold). */
+@media (min-width: 1200px) { .wall-shelf { width: min(100%, 360px, calc((100svh - 330px) * .68)); margin-bottom: 0; } }
 .shelf-hint { margin: 0 0 14px; text-align: center; font-size: 11px; letter-spacing: .06em; color: rgba(244,234,216,.55); }
 .wall-shelf .shelf-hint { margin: 22px 0 0; }
 

@@ -3,6 +3,7 @@ import Cartridge from './Cartridge/Cartridge.jsx'
 import './CartridgeShelf.css'
 
 const DRAG_THRESHOLD = 6
+const WALL_PER_ROW = 3
 
 /** Is the point over the console's cartridge bay (with some forgiveness)? */
 function overBay(x, y) {
@@ -63,7 +64,10 @@ export default function CartridgeShelf({ cartridges, layout = 'rack', hidden, fo
     window.addEventListener('pointercancel', cancel)
   }
 
-  const rows = layout === 'wall' ? [[0, 1, 2], [3, 4]] : [cartridges.map((_, i) => i)]
+  const all = cartridges.map((_, i) => i)
+  const rows = layout === 'wall'
+    ? Array.from({ length: Math.ceil(all.length / WALL_PER_ROW) }, (_, r) => all.slice(r * WALL_PER_ROW, (r + 1) * WALL_PER_ROW))
+    : [all]
 
   return (
     <div className={`shelf shelf-${layout}`} role="group" aria-label="Cartridge shelf — click or drag a cartridge into the console">

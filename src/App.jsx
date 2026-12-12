@@ -6,7 +6,8 @@ import NesConsole from './components/NesConsole/NesConsole.jsx'
 import Controller from './components/Controller/Controller.jsx'
 import DeskCable from './components/Controller/DeskCable.jsx'
 import CartridgeShelf from './components/CartridgeShelf.jsx'
-import { cartridges } from './data/projects.js'
+import { cartridges, profile } from './data/projects.js'
+import { linkProps } from './utils/links.js'
 import { useSecretBase } from './hooks/useSecretBase.js'
 import { useRetroAudio } from './hooks/useRetroAudio.js'
 import './App.css'
@@ -82,7 +83,7 @@ export default function App() {
     else if (state.phase === 'booting' && cart) screen = <BootScreen cartridge={cart} />
     else if (state.phase === 'title' && cart) screen = <TitleScreen cartridge={cart} onStart={() => { sfx('click'); dispatch({ type: 'pressA' }) }} />
     else if (state.phase === 'playing' && cart) screen = <SlideScreen cartridge={cart} slide={state.slide} />
-    else screen = <MenuScreen cartridges={cartridges} focus={state.focus} onPick={(i) => dispatch({ type: 'insert', index: i })} />
+    else screen = <MenuScreen cartridges={cartridges} stats={profile.stats} focus={state.focus} onPick={(i) => dispatch({ type: 'insert', index: i })} />
   }
 
   const showCart = cart && ['booting', 'title', 'playing'].includes(state.phase)
@@ -113,9 +114,8 @@ export default function App() {
       <a className="skip-link" href="#contact">Skip the game → contact</a>
 
       <header className="topbar">
-        <p className="topbar-name">VEDANT MAZUMDAR</p>
-        <p className="topbar-line">I turn consumer behaviour into strategy.</p>
-        <p className="topbar-meta">Marketing · Gaming · Esports · Sports Business</p>
+        <h1 className="topbar-name">{profile.name.toUpperCase()}</h1>
+        <p className="topbar-line">{profile.tagline}</p>
         <button type="button" className={`sfx-toggle ${audio.enabled ? 'is-on' : ''}`} onClick={audio.toggle} aria-pressed={audio.enabled}>
           <span className="sfx-led" aria-hidden="true" />SFX {audio.enabled ? 'ON' : 'OFF'}
         </button>
@@ -175,13 +175,28 @@ export default function App() {
         </section>
       </main>
 
-      <footer id="contact" className="contact">
-        <p>Vedant Mazumdar — PGP Sports Management &amp; Gaming, Masters&apos; Union</p>
-        <p>
-          <a href="mailto:vedant.mazumdar2027@mastersunion.org">vedant.mazumdar2027@mastersunion.org</a>
-          {' · '}
-          <a href="https://www.linkedin.com/in/vedant-mazumdar/" target="_blank" rel="noreferrer">LinkedIn</a>
-        </p>
+      <footer id="contact" className="contact" aria-labelledby="contact-title">
+        <div className="contact-inner">
+          <div className="contact-about">
+            <p className="contact-kicker">Skip the game</p>
+            <h2 id="contact-title" className="contact-name">{profile.name}</h2>
+            <p className="contact-tagline">{profile.tagline}</p>
+            <p className="contact-bio">{profile.bio}</p>
+          </div>
+          <div className="contact-side">
+            <ul className="contact-stats" aria-label="Career Mode stats">
+              {profile.stats.map((st) => (
+                <li key={st.label}><b>{st.value}</b><span>{st.label}</span></li>
+              ))}
+            </ul>
+            <ul className="contact-links">
+              {profile.links.map((l) => (
+                <li key={l.href}><span>{l.label}</span><a {...linkProps(l.href)}>{l.text}</a></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <p className="contact-fine">Career Mode 2026–27 · Sports Management &amp; Gaming, Masters&apos; Union</p>
       </footer>
     </div>
   )

@@ -10,15 +10,19 @@
 | | |
 |---|---|
 | **Owner** | Vedant Mazumdar |
-| **Line** | *"I turn consumer behaviour into strategy."* |
-| **Programme** | PGP in Sports Management & Gaming (SMG), Masters' Union, Gurugram |
-| **Targeting** | Marketing roles in **gaming, esports and sports business** |
-| **Proof style** | Ventures, live consulting wins and shipped AI builds — shown, not listed |
+| **Line** | *"I build and market things for gaming, esports and sports. Looking for Founder's Office and marketing roles."* |
+| **Programme** | Sports Management & Gaming, Masters' Union, Gurugram (Class of 2027) |
+| **Targeting** | **Founder's Office** and **marketing** roles in gaming, esports and sports |
+| **Proof style** | Case competitions, live builds and a venture — shown, not listed ("Career Mode 2026–27") |
+| **Stats** | 6 Matches on record · 8 Achievements unlocked · 14 Skills in loadout · Valorant Ascendant 3 (IGL) |
+
+Name, line, bio, stats and contact links live in `profile` in `src/data/projects.js` and feed the top bar,
+the CRT menu status bar, the BIOS cartridge and the "Skip the game" section, so they never drift apart.
 
 The site is the pitch. A recruiter should leave knowing three things in under 60 seconds:
-1. He thinks like a marketer (frameworks, STP, unit economics, CX indices).
-2. He ships (two live ventures, a D2C brand that did ₹4L, deployed AI tools).
-3. He *is* the gaming audience (Ascendant 3 Valorant IGL, tournament winner).
+1. Marketing thinking (case wins judged by a CRO, a GTM machine, consumer-behaviour research).
+2. Shipping (PlayLead AI and Aaj Kya Pehnu are live; AgentGuard was built in 3 hours).
+3. Being the gaming audience (Ascendant 3 Valorant IGL, college tournament winner, VenroX channel).
 
 ---
 
@@ -26,7 +30,7 @@ The site is the pitch. A recruiter should leave knowing three things in under 60
 
 A nostalgic **1990s / early-2000s gamer's secret base**: a warm wooden desk at night, lit by
 a CRT glow and a desk lamp. A Trinitron-style TV, a front-loading NES-style console, a wired
-controller, and a shelf of five cartridges. Each cartridge is a case study. You don't scroll a
+controller, and a shelf of eight cartridges. Each cartridge is a case study. You don't scroll a
 portfolio — you **boot** it.
 
 The tone fuses three worlds:
@@ -49,7 +53,7 @@ wordmarks (see §6) — never real Sony/Nintendo logos, names or trade dress on 
 - Speaker grille (repeating radial dots), original wordmark, `CH−` / `CH+` buttons, power button with glowing LED.
 - **Screen stack** (bottom → top): content → scanlines (repeating-linear-gradient) → RGB-mask hint →
   vignette (radial) → curved-glass glare (skewed radial highlight) → OSD.
-- **OSD:** green/amber pixel-LED text, e.g. `AV-1 · VEDANT MAZUMDAR`, cartridge code `PRJ-02`, slide counter `2/3`.
+- **OSD:** green/amber pixel-LED text, e.g. `AV-1 · VEDANT MAZUMDAR`, cartridge code `MATCH-03`, slide counter `2/3`.
 - **Power-on:** dark → thin horizontal line → vertical expand with brightness overshoot → settle (≈600ms).
 - **Power-off ("spot-killer"):** image collapses vertically into a bright white horizontal line →
   line shrinks to a centre dot → dot fades (≈550ms total).
@@ -76,15 +80,21 @@ slides load.
 
 ## 4. Cartridge Library (`src/data/projects.js`)
 
-| Code | Title | Role | Label colour |
-|---|---|---|---|
-| `PRJ-01` | PEPPERFRY CX | 1st Runner Up · Team Pitch Lead | Tangerine |
-| `PRJ-02` | PLAYLEAD AI | Founder & Builder | Electric teal |
-| `PRJ-03` | GAMECRAFT ACADEMY | Founder | Arcade violet |
-| `PRJ-04` | AFTERHOURS | Co-Founder | Ambient amber |
-| `BIOS` | VEDANT.EXE | About · AI Builds · Contact | Phosphor green |
+| Code | Title | Badge · Role | Label colour | Cover |
+|---|---|---|---|---|
+| `MATCH-01` | ONE8 ONE DAY CHALLENGE | TOP 8 · Case Competition | Signal red | — |
+| `MATCH-02` | PEPPERFRY CX | 1ST RUNNER-UP · Case Competition | Tangerine | `pepperfry.webp` |
+| `MATCH-03` | PLAYLEAD AI | LIVE · Build | Electric teal | `playlead.webp` |
+| `MATCH-04` | GAMECRAFT | IN PROGRESS · Venture | Arcade violet | `gamecraft.webp` |
+| `MATCH-05` | SOULTIED GTM | SUBMITTED · Build · Case Union 4.0 | Bubblegum pink | — |
+| `MATCH-06` | AGENTGUARD | 3-HOUR BUILD · Buildathon | Sky blue | — |
+| `SIDE-Q` | SIDE QUESTS | Builds & Channel | Amber | — |
+| `BIOS` | PLAYER PROFILE | Origin, Loadout & Achievements | Phosphor green | — |
 
-Each holds three slides. Content is the source of truth in `projects.js`; components never hard-code copy.
+Slides can be plain copy, a labelled list (`items`, optionally a two-column `grid`), skill `chips`, and
+`links` (http links open in a new tab with `noopener noreferrer`). Carts without a cover boot straight to slides.
+The wall shelf (≥1200px) holds three per plank (3 · 3 · 2); below that the desk rack is one row that scrolls sideways.
+Content is the source of truth in `projects.js`; components never hard-code copy.
 
 ---
 
