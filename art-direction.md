@@ -205,9 +205,10 @@ Respect `prefers-reduced-motion`: replace tilts/flicker with simple fades, keep 
 
 - Reference photos: `references/`
 - Props (`public/assets/props/`, WebP): `poster.webp` (tournament poster, wall), `postcard.webp`
-  (California postcard, pinned on wall), `igl-sticker.webp` (on the TV corner).
+  ("Greetings from Gurugram" — 1990s LAN Championship postcard, pinned on wall; 720×509. The earlier
+  California postcard is kept in `references/originals/postcard-california*.webp`), `igl-sticker.webp` (on the TV corner).
   The desk cassette ("VENROX · RANKED MIX") is built in CSS, not an image: the old LP sleeve repeated the
-  postcard's beach art, so it was retired (original kept in `references/originals/lp-california.webp`).
+  old California postcard's beach art, so it was retired (original kept in `references/originals/lp-california.webp`).
   Wall + desk props show at ≥1200px only; the sticker shows everywhere.
 - Props are preloaded in `index.html` (`fetchpriority="high"`; poster/postcard only at ≥1200px) and their
   frames carry an aged-paper gradient, so tape and pin never hang over bare wall while the images load.
