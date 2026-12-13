@@ -1,0 +1,76 @@
+/* Hidden broadcast channels (CH 03 / 07 / 11). Sized in cqw of the TV. */
+.ch { overflow: hidden; }
+.ch-num { position: absolute; z-index: 2; top: 7.5%; right: 7%; font-size: max(2.2cqw, 9px); color: #7dffa1; text-shadow: .3cqw .3cqw 0 #000, 0 0 1cqw rgba(125,255,161,.7); }
+
+/* Channel-change snow: an SVG noise texture that jitters, then fades out. */
+.ch-static {
+  position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background: #777 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 2.2 -.6'/%3E%3C/filter%3E%3Crect width='160' height='120' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 40% 40%;
+  animation: ch-snow 70ms steps(1) 5, ch-snow-out 360ms steps(4) forwards;
+}
+@keyframes ch-snow { 25% { background-position: 37% 61% } 50% { background-position: 71% 13% } 75% { background-position: 9% 88% } }
+@keyframes ch-snow-out { 0%, 55% { opacity: 1 } 100% { opacity: 0; visibility: hidden } }
+
+/* CH 03 — classic blue screen */
+.ch-03 { align-items: center; justify-content: center; gap: 2.4cqw; background: #1530d8; text-shadow: none; }
+.ch-03-text { font-size: 4cqw; color: #fff; letter-spacing: .12em; }
+.ch-03-hint { font-size: max(2.6cqw, 11px); color: #b9c4ff; text-align: center; max-width: 34ch; }
+
+/* CH 07 — SECRET BASE SPORTSCENTER '95 */
+.ch-07 { padding: 13% 6% 7%; gap: 2cqw; background: linear-gradient(180deg, #0a1440 0%, #141f63 48%, #0b1236 100%); }
+.ch-07-top { display: flex; align-items: center; gap: 2cqw; }
+.ch-07-live { font-size: max(1.4cqw, 7px); color: #fff; background: #e3202f; padding: .8cqw 1.1cqw .6cqw; animation: scr-blink 1.4s steps(1) infinite; }
+.ch-07-logo { font-size: max(2.1cqw, 8px); color: #fff; line-height: 1.25; text-shadow: .35cqw .35cqw 0 #c4161f; }
+.ch-07-logo b { font-weight: 400; white-space: nowrap; }
+.ch-07-logo span { color: #ffcf5a; }
+.ch-07-logo i { font-style: normal; color: #ffcf5a; }
+.ch-07-main { flex: 1; min-height: 0; display: flex; align-items: center; gap: 3cqw; }
+.ch-07-card { flex: 1; padding: 2.2cqw 2.6cqw; background: linear-gradient(90deg, rgba(255,255,255,.12), rgba(255,255,255,.03)); border-left: .8cqw solid #ffcf5a; }
+.ch-07-card p { margin: 0; }
+.ch-07-kicker { font-size: max(1.3cqw, 6px); color: #ffcf5a; margin-bottom: 1cqw !important; }
+.ch-07-head { font-size: 5cqw; font-weight: 700; line-height: 1; color: #fff; letter-spacing: .02em; }
+.ch-07-sub { font-size: max(2.6cqw, 11px); color: rgba(255,255,255,.75); margin-top: .8cqw !important; }
+.ch-07-score { display: grid; justify-items: center; gap: 1cqw; padding: 1.8cqw 2.2cqw; background: #050a24; border: .3cqw solid #ffcf5a; box-shadow: .5cqw .5cqw 0 #c4161f; }
+.ch-07-score span { font-size: max(1.1cqw, 6px); color: rgba(255,255,255,.7); }
+.ch-07-score b { font-weight: 400; font-size: 6cqw; line-height: 1; color: #ffcf5a; }
+.ch-07-ticker { display: flex; align-items: stretch; background: #f4ead8; color: #0a1440; border-top: .4cqw solid #c4161f; text-shadow: none; }
+.ch-07-ticker-tag { flex: none; display: grid; place-items: center; padding: 0 1.6cqw; font-size: max(1.3cqw, 6px); color: #fff; background: #c4161f; }
+.ch-07-ticker-track { flex: 1; overflow: hidden; }
+.ch-07-ticker-run { list-style: none; margin: 0; padding: 1cqw 0 .8cqw; display: flex; width: max-content; white-space: nowrap; animation: ch-ticker 38s linear infinite; }
+.ch-07-ticker-run li { font-size: max(2.6cqw, 11px); line-height: 1.1; padding-right: 5cqw; }
+.ch-07-ticker-run li b { font-weight: 400; font-size: max(1.4cqw, 7px); color: #c4161f; margin-right: .8cqw; }
+@keyframes ch-ticker { to { transform: translateX(-50%) } }
+
+/* CH 11 — VENROX LIVE TV */
+.ch-11 { padding: 13% 6% 6%; gap: 2cqw; background: radial-gradient(ellipse at 30% 40%, #3a0b1a, #0a0306 80%); }
+.ch-11-top { display: flex; align-items: center; gap: 2cqw; }
+.ch-11-onair { font-size: max(1.4cqw, 7px); color: #fff; background: #ff1f4b; padding: .8cqw 1.1cqw .6cqw; box-shadow: 0 0 1.6cqw rgba(255,31,75,.7); animation: scr-blink 1.2s steps(1) infinite; }
+.ch-11-handle { font-size: max(1.5cqw, 7px); color: rgba(244,234,216,.75); }
+.ch-11-main { flex: 1; min-height: 0; display: flex; align-items: center; gap: 4cqw; }
+.ch-11-play { flex: none; width: 17cqw; aspect-ratio: 1; display: grid; place-items: center; background: #ff1f4b; box-shadow: .6cqw .6cqw 0 #5d0718, 0 0 3cqw rgba(255,31,75,.5); clip-path: polygon(12% 0, 88% 0, 100% 12%, 100% 88%, 88% 100%, 12% 100%, 0 88%, 0 12%); }
+.ch-11-play span { width: 6.5cqw; aspect-ratio: .87; margin-left: 1.4cqw; background: #fff; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.ch-11-copy { display: grid; gap: 1.6cqw; justify-items: start; min-width: 0; }
+.ch-11-copy p { margin: 0; }
+.ch-11-name { font-size: 3.6cqw; line-height: 1.05; color: #fff; text-shadow: .45cqw .45cqw 0 #ff1f4b; }
+.ch-11-blurb { font-size: max(3cqw, 12px); line-height: 1.1; color: rgba(244,234,216,.85); max-width: 32ch; }
+.scr a.ch-11-watch { font-size: max(1.8cqw, 8px); line-height: 1; color: #fff; background: #ff1f4b; padding: 1.6cqw 2.2cqw 1.3cqw; box-shadow: .5cqw .5cqw 0 #5d0718; text-decoration: none; touch-action: manipulation; }
+.scr a.ch-11-watch:hover, .scr a.ch-11-watch:focus-visible { background: #fff; color: #ff1f4b; outline: none; }
+.ch-11-bars { display: flex; height: 1.4cqw; }
+.ch-11-bars span { flex: 1; }
+.ch-11-bars span:nth-child(1) { background: #c0c0c0 } .ch-11-bars span:nth-child(2) { background: #c0c000 } .ch-11-bars span:nth-child(3) { background: #00c0c0 }
+.ch-11-bars span:nth-child(4) { background: #00c000 } .ch-11-bars span:nth-child(5) { background: #c000c0 } .ch-11-bars span:nth-child(6) { background: #c00000 } .ch-11-bars span:nth-child(7) { background: #0000c0 }
+
+@container (max-width: 480px) {
+  .ch-07-score { display: none; }
+  .ch-07-head { font-size: 6.4cqw; }
+  .ch-11-play { width: 14cqw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ch-static { animation: none; display: none; }
+  .ch-07-live, .ch-11-onair { animation: none; }
+  /* no scrolling ticker: the items wrap into a static list */
+  .ch-07-ticker-run { animation: none; width: auto; flex-wrap: wrap; white-space: normal; gap: .4cqw 3cqw; padding: 1cqw 1.4cqw .8cqw; }
+  .ch-07-ticker-run li { padding-right: 0; font-size: max(1.9cqw, 9px); }
+  .ch-07-ticker-run li[aria-hidden] { display: none; }
+}

@@ -1,4 +1,8 @@
-import { reducer, initialState } from '../src/hooks/useSecretBase.js'
+import { reducer, initialState, CHANNELS } from '../src/hooks/useSecretBase.js'
+import { askVedant } from '../src/lib/ask.js'
+import { askChips, askKb } from '../src/data/ask.js'
+import { rankFor, summarize, RANKS } from '../src/lib/aim.js'
+import { getTopScores, submitScore, cleanInitials, validEntry } from '../src/lib/leaderboard.js'
 import { konamiStep } from '../src/hooks/konami.js'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
@@ -58,4 +62,35 @@ assert.ok(steps.at(-1).done, 'Konami completes even with an extra leading ↑')
 assert.deepEqual(steps.map((x) => x.suppress), [false, false, false, false, false, false, false, false, false, true, true], 'only the finishing B and A skip their game action')
 assert.equal(konamiStep(['up', 'up', 'down', 'down', 'left', 'right', 'left', 'right'], 'a').suppress, false, 'a wrong key breaks the code')
 assert.equal(konamiStep([], 'b').suppress, false, 'a lone B still ejects')
+// 9th cartridge completes the 3×3 shelf; PLAY-01 boots the aim game (no cover → straight to 'playing')
+assert.equal(cartridges.length, 9); assert.equal(cartridges[8].code, 'PLAY-01'); assert.equal(cartridges[8].game, 'aim')
+assert.equal(R(initialState, { type: 'pressA' }, { type: 'patch', patch: { cart: 8, phase: 'booting' } }, { type: 'pressA' }).phase, 'playing')
+// hidden channels: TV on + empty bay → AV-1 → 03 → 07 → 11 → AV-1, both directions
+assert.equal(CHANNELS, 3)
+let tv = R(initialState, { type: 'tvPower' }); assert.equal(tv.tv, 'on'); assert.equal(tv.power, false)
+assert.deepEqual([1, 2, 3, 4].map((n) => R(tv, ...Array(n).fill({ type: 'chUp' })).channel), [1, 2, 3, 0])
+assert.equal(R(tv, { type: 'chDown' }).channel, 3, 'CH− from AV-1 wraps to CH 11')
+assert.equal(R(initialState, { type: 'chUp' }).channel, 0, 'TV off: no channels')
+let onCh = R(tv, { type: 'chUp' }, { type: 'chUp' })
+assert.equal(R(onCh, { type: 'insert', index: 2 }).channel, 0, 'inserting a cart switches back to AV-1')
+assert.equal(R(onCh, { type: 'consolePower' }).channel, 0, 'console power switches back to AV-1')
+assert.equal(R(onCh, { type: 'tvPower' }).channel, 2, 'TV power keeps the channel')
+let withCart = R(s, { type: 'chUp' }); assert.equal(withCart.channel, 0); assert.equal(withCart.slide, s.slide + 1, 'with a cart in, CH+ pages slides')
+// ASK.SH: every chip maps to its own entry; free text is keyword matched; unknowns fall back
+for (const c of askChips) assert.equal(askVedant(c.label).id, c.id, c.label)
+for (const [q, id] of [['what is his valorant rank?', 'gaming'], ['how can I email him', 'contact'], ['where did he study', 'background'], ['tell me about pepperfry', 'pepperfry'], ['gaming cafe startup', 'gamecraft'], ['pizza recipe', 'fallback'], ['', 'fallback']])
+  assert.equal(askVedant(q).id, id, q)
+assert.ok(askKb.every((e) => e.answer.length > 40 && e.keywords.length > 2))
+// aim ranks + summary
+assert.deepEqual(RANKS.map((r) => r.name), ['IRON', 'SILVER', 'GOLD', 'DIAMOND', 'ASCENDANT 3'])
+assert.equal(rankFor(5, 90).name, 'IRON'); assert.equal(rankFor(28, 93).name, 'DIAMOND'); assert.equal(rankFor(31, 80).name, 'ASCENDANT 3')
+assert.equal(rankFor(31, 50).name, 'DIAMOND', 'under 60% accuracy drops a tier')
+assert.deepEqual(summarize(3, 1, [400, 500, 600]).avgMs, 500); assert.equal(summarize(3, 1, []).accuracy, 75); assert.equal(summarize(0, 0, []).accuracy, 0)
+// offline leaderboard (no Supabase env, no localStorage in node): seeds, validation, submit ranks the entry
+assert.equal(cleanInitials('v3d!x'), 'V3D'); assert.equal(validEntry({ initials: 'AB', score: 1, accuracy: 1 }), false)
+const top = await getTopScores(); assert.equal(top.source, 'local')
+assert.deepEqual(top.scores.map((e) => `${e.initials} · ${e.score}`), ['VED · 28', 'IGL · 24', 'MU1 · 21'])
+const sub = await submitScore({ initials: 'abc', score: 25, accuracy: 90 })
+assert.deepEqual(sub.scores.map((e) => e.initials), ['VED', 'ABC', 'IGL', 'MU1']); assert.equal(sub.entry.initials, 'ABC')
+assert.equal((await submitScore({ initials: 'A', score: 25, accuracy: 90 })).entry, null, 'bad initials rejected')
 console.log('reducer tests: all passed')

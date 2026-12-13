@@ -358,4 +358,50 @@ export const cartridges = [
       },
     ],
   },
+  {
+    code: 'PLAY-01',
+    icon: [
+      '.....#.....',
+      '...#####...',
+      '..#..#..#..',
+      '.#...#...#.',
+      '####.#.####',
+      '.#...#...#.',
+      '..#..#..#..',
+      '...#####...',
+      '.....#.....',
+      '...........',
+    ],
+    title: 'IGL AIM LAB',
+    role: '15-Second Reaction Benchmark',
+    color: '#ff4655',
+    game: 'aim', // boots the playable mini-game instead of slides
+    slides: [{ heading: 'Aim Lab' }],
+  },
 ]
+
+// Hidden broadcast channels: CH−/CH+ on the TV with the bay empty (glow = light spill on the wall).
+export const channels = [
+  { num: '03', glow: '#2b45ff' },
+  { num: '07', glow: '#ffb000' },
+  { num: '11', glow: '#ff3b5c' },
+]
+export const broadcast = {
+  // CH 07 — the achievements ticker (scrolls along the bottom of the "broadcast").
+  ticker: [
+    { tag: 'TOP 8', text: 'One8 One Day Challenge · finals at One8 x Masters\' Union' },
+    { tag: '1ST RUNNER-UP', text: "Pepperfry CX · judged by Pepperfry's Chief Revenue Officer" },
+    { tag: 'WINNER', text: 'College Valorant Tournament · in-game leader' },
+    { tag: 'ASCENDANT 3', text: 'Valorant ranked' },
+    { tag: 'LIVE', text: 'PlayLead AI · admissions engine for 17 sports' },
+    { tag: 'WINNER', text: 'IPL Auction' },
+    { tag: 'GOLD', text: 'International English Olympiad' },
+    { tag: 'QUALIFIER', text: 'Regional Mathematics Olympiad (RMO)' },
+  ],
+  // CH 11 — VenroX, the gaming channel.
+  venrox: {
+    name: 'VENROX LIVE TV',
+    blurb: 'Valorant ranked streams and variety PC games, streamed on OBS.',
+    href: 'https://youtube.com/@VenroXlive',
+  },
+}

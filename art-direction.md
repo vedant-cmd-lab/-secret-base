@@ -274,3 +274,21 @@ loading. To add a recording, put it in `public/assets/sfx/` and map it in `FILES
 - **Blow on the cartridge**: RESET with a cart in → scrambled-pixel glitch + "BLOW ON CARTRIDGE" (button, Enter, A)
   → filtered-noise whoosh → white flash → boot straight to slide 1.
 - All of it respects `prefers-reduced-motion` (no reel spin, flip, pop, glitch jitter) and uses no large blur.
+
+## V2: aim lab, hidden channels, ASK.SH, rain
+
+- **PLAY-01 · IGL AIM LAB** (9th cartridge, completes the 3×3 shelf): boots a 15-second aim & reaction benchmark on the CRT.
+  One pixel target at a time; a target left alone for 1.4 s moves. Hits play `button-click.mp3`; misses lower accuracy.
+  Result card: rank (IRON → SILVER 12 → GOLD 18 → DIAMOND 24 → ASCENDANT 3 at 30 targets; under 60% accuracy drops a tier),
+  accuracy, average reaction, COPY SCORE (clipboard challenge text), 3-letter A–Z initials → HI-SCORE board. A / Enter starts.
+- **HI-SCORE board** (`src/lib/leaderboard.js`): Supabase `aim_scores` (schema + RLS in `supabase/schema.sql`) when
+  `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set at build time; otherwise, or on any network failure, localStorage
+  seeded with VED · 28, IGL · 24, MU1 · 21. The board says which one it is showing (GLOBAL / LOCAL).
+- **Hidden channels**: with the bay empty and the TV on, CH−/CH+ flip AV-1 → CH 03 (blue NO SIGNAL) → CH 07 (SECRET BASE
+  SPORTSCENTER '95, a scrolling ticker of 8 achievements) → CH 11 (VENROX LIVE TV, opens YouTube) → AV-1, each with a short
+  burst of snow and a static sound. Any console or cartridge action switches back to AV-1. With a cart in, CH± pages slides.
+- **ASK.SH**: `> ASK VEDANT` on the menu footer and the BIOS slides opens a green-phosphor terminal on the tube. Five quick
+  chips plus free text, keyword-matched against `src/data/ask.js` (answers use only facts already on the site). Typewriter
+  reveal (click to skip; instant under reduced motion). Esc / EXIT / controller B closes it; the cartridge stays in.
+- **RAIN**: top-bar switch next to LAMP and SFX. Synthesized rain on its own quiet bus (pink-noise sheet with slow gusts,
+  brown-noise rumble, panned droplets, the odd plink on glass). SFX OFF mutes it but remembers the switch.

@@ -15,6 +15,7 @@ const suites = [
   ['interactions: desktop / tablet / mobile', 'tests/e2e.cjs'],
   ['sound effects', 'tests/sfx.cjs'],
   ['easter eggs', 'tests/eggs.cjs'],
+  ['V2: aim lab, hi-scores, channels, ASK.SH, rain', 'tests/v2.cjs'],
   ['assets, metadata, overflow', 'tests/assets.cjs'],
   ['above the fold', 'tests/fold.cjs'],
 ]

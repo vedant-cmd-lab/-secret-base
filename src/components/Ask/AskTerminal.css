@@ -1,0 +1,68 @@
+/* ASK.SH — green-phosphor terminal on the CRT. Sized in cqw of the TV. */
+.ask {
+  --ask: #39ff7a;
+  padding: 6.5% 6.5% 5.5%; gap: 1.2cqw; background: radial-gradient(ellipse at 50% 40%, #04170b, #010402 85%);
+  color: var(--ask); font-family: var(--font-screen); text-shadow: 0 0 .7cqw rgba(57,255,122,.55);
+}
+.ask-head { display: flex; align-items: baseline; gap: 2cqw; padding-bottom: .9cqw; border-bottom: .25cqw dashed rgba(57,255,122,.45); }
+.ask-title { font-size: max(1.9cqw, 8px); color: #b9ffd0; }
+.ask-path { font-size: max(2.4cqw, 10px); opacity: .7; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scr .ask-exit { font-size: max(1.2cqw, 6px); color: #021006; background: var(--ask); padding: .8cqw 1.1cqw .6cqw; text-shadow: none; touch-action: manipulation; }
+.scr .ask-exit:hover, .scr .ask-exit:focus-visible { background: #fff; outline: none; }
+.ask-log { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: grid; align-content: start; gap: 1cqw; }
+.ask-log::-webkit-scrollbar { display: none; }
+.ask-entry { display: grid; gap: .6cqw; }
+.ask-line { margin: 0; font-size: max(2.85cqw, 12px); line-height: 1.12; }
+.ask-sys { opacity: .6; }
+.ask-q { color: #eaffef; }
+.ask-a { white-space: pre-wrap; }
+.ask-links { display: flex; flex-wrap: wrap; gap: .6cqw 2.4cqw; }
+.scr .ask-links a { color: #eaffef; text-decoration: underline; text-underline-offset: .4cqw; }
+.scr .ask-links a:hover, .scr .ask-links a:focus-visible { color: #fff; background: rgba(57,255,122,.2); outline: none; }
+.ask-caret { display: inline-block; width: .6em; height: 1em; margin-left: .1em; vertical-align: -.12em; background: var(--ask); animation: scr-blink .9s steps(1) infinite; }
+.ask-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .8cqw; }
+.scr .ask-chip {
+  font-size: max(2.2cqw, 10px); line-height: 1; color: var(--ask); padding: .8cqw 1.2cqw .65cqw; border: .22cqw solid rgba(57,255,122,.6);
+  background: rgba(57,255,122,.07); touch-action: manipulation;
+}
+.scr .ask-chip:hover, .scr .ask-chip:focus-visible { background: var(--ask); color: #021006; text-shadow: none; outline: none; }
+.ask-prompt { display: flex; align-items: center; gap: 1.2cqw; padding-top: .9cqw; border-top: .25cqw dashed rgba(57,255,122,.45); }
+.ask-prompt label { font-size: max(2cqw, 9px); }
+.ask-prompt input {
+  flex: 1; min-width: 0; font: inherit; font-size: max(2.85cqw, 16px); line-height: 1.1; color: #eaffef; caret-color: var(--ask);
+  background: transparent; border: 0; padding: .4cqw 0; text-shadow: inherit;
+}
+.ask-prompt input::placeholder { color: rgba(57,255,122,.38); }
+.ask-prompt input:focus { outline: none; }
+.scr .ask-send { font-size: max(1.2cqw, 6px); color: #021006; background: var(--ask); padding: .8cqw 1.1cqw .6cqw; text-shadow: none; }
+.scr .ask-send:disabled { opacity: .35; cursor: default; }
+.ask-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* "> ASK VEDANT" launchers on the menu footer and the BIOS slides */
+.scr .ask-launch {
+  font-family: var(--font-pixel); font-size: max(1.4cqw, 7px); line-height: 1; color: #021006; background: #39ff7a;
+  padding: .8cqw 1.1cqw .6cqw; text-shadow: none; box-shadow: 0 0 1.2cqw rgba(57,255,122,.55); touch-action: manipulation; white-space: nowrap;
+}
+.scr .ask-launch:hover, .scr .ask-launch:focus-visible { background: #fff; outline: none; }
+.scr-foot-row { display: flex; align-items: center; justify-content: space-between; gap: 2cqw; }
+/* the button overhangs the footer line instead of making it taller (dense slides must not scroll) */
+.scr-foot-row > .ask-launch { margin: -.8cqw 0; }
+
+@container (max-width: 480px) {
+  .ask { padding: 7% 5.5% 5%; }
+  /* one swipeable row of chips, so the answer keeps the room */
+  .ask-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -1cqw; padding: 0 1cqw; }
+  .ask-chips::-webkit-scrollbar { display: none; }
+  .ask-chips li { flex: none; }
+  .scr .ask-chip { white-space: nowrap; }
+  .ask-path { display: none; }
+  /* phone slides: the ASK button takes the footer line (left, clear of the slide counter) */
+  .scr-slide > .scr-foot-row { justify-content: flex-start; }
+  .scr-slide > .scr-foot-row > span { display: none; }
+  .scr .ask-chip { font-size: 10px; }
+  .ask-line { font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-caret { animation: none; }
+}

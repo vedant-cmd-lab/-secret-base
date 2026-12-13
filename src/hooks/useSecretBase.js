@@ -16,14 +16,18 @@ import { cartridges } from '../data/projects.js'
  * cartAnim  null | 'in' | 'seated' | 'out'   bay animation for `cart`
  * returning index that just went back to the shelf (pop-in animation)
  * seq       { kind, id, ... } multi-step choreography, played by useSequence below
+ * channel   0 = AV-1 (the console) | 1..CHANNELS = hidden broadcast channels (CH 03 / 07 / 11).
+ *           CH−/CH+ flip channels only while the bay is empty; any console or cartridge action
+ *           switches the set back to AV-1 so you always see what you just did.
  *
  * The reducer stays pure: it only *requests* a sequence; timing lives in the hook.
  */
 export const initialState = {
   tv: 'idle', power: false, lidOpen: false, dragHover: false,
   phase: 'menu', cart: null, held: null, cartAnim: null, returning: null,
-  focus: 0, slide: 0, seq: null, seqId: 0,
+  focus: 0, slide: 0, seq: null, seqId: 0, channel: 0,
 }
+export const CHANNELS = 3
 
 const total = cartridges.length
 const wrap = (n) => (n + total) % total
@@ -49,7 +53,16 @@ function eject(s) {
   return startSeq(s, { kind: 'eject', from: s.cart }, { phase: 'ejecting' })
 }
 
+// Actions that never pull the TV back to the console input.
+const KEEPS_CHANNEL = new Set(['patch', 'tvPower', 'chUp', 'chDown', 'dragHover', 'lid'])
+
 export function reducer(s, a) {
+  const out = core(s, a)
+  if (out !== s && out.channel && !KEEPS_CHANNEL.has(a.type)) return { ...out, channel: 0 }
+  return out
+}
+
+function core(s, a) {
   const tvOn = s.tv === 'on'
   const busy = BUSY.has(s.phase)
   const playing = s.phase === 'playing' && s.cart != null
@@ -111,6 +124,16 @@ export function reducer(s, a) {
       if (playing && s.slide === 0 && hasCover(s.cart)) return { ...s, phase: 'title' }
       if (playing) return { ...s, slide: Math.max(s.slide - 1, 0) }
       return s.cart == null ? { ...s, focus: wrap(s.focus - 1) } : s
+    case 'chUp':
+    case 'chDown': {
+      // Empty bay + TV on: flip through the hidden channels (AV-1 → 03 → 07 → 11 → AV-1).
+      // With a cartridge in, CH−/CH+ keep paging slides.
+      if (tvOn && s.cart == null && s.held == null && !busy) {
+        const n = CHANNELS + 1
+        return { ...s, channel: (s.channel + (a.type === 'chUp' ? 1 : -1) + n) % n }
+      }
+      return core(s, { type: a.type === 'chUp' ? 'next' : 'prev' })
+    }
     case 'focus':
       return busy ? s : { ...s, focus: wrap(s.focus + a.delta) }
 

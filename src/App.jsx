@@ -2,16 +2,19 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import CrtTv from './components/CrtTv/CrtTv.jsx'
 import { BootScreen, FlashScreen, GlitchScreen, InsertScreen, MenuScreen, NoSignalScreen, SlideScreen, TitleScreen } from './components/CrtTv/Screens.jsx'
 import { AchievementBanner, PostcardModal } from './components/Eggs/Eggs.jsx'
+import { ChannelScreen } from './components/CrtTv/Channels.jsx'
+import AimLab from './components/AimLab/AimLab.jsx'
+import AskTerminal from './components/Ask/AskTerminal.jsx'
 import { DeskCassette, DeskFigurine, TvSticker, WallProps } from './components/Props/Props.jsx'
 import NesConsole from './components/NesConsole/NesConsole.jsx'
 import Controller from './components/Controller/Controller.jsx'
 import DeskCable from './components/Controller/DeskCable.jsx'
 import CartridgeShelf from './components/CartridgeShelf.jsx'
 import DeckViewer from './components/DeckViewer/DeckViewer.jsx'
-import { cartridges, profile } from './data/projects.js'
+import { broadcast, cartridges, channels as CHANNEL_LIST, profile } from './data/projects.js'
 import { linkProps } from './utils/links.js'
 import { useSecretBase } from './hooks/useSecretBase.js'
-import { useRetroAudio, useTape } from './hooks/useRetroAudio.js'
+import { useRain, useRetroAudio, useTape } from './hooks/useRetroAudio.js'
 import { konamiStep } from './hooks/konami.js'
 import './App.css'
 
@@ -45,6 +48,7 @@ function useStateSfx(state, play) {
     if (p.phase !== state.phase && state.phase === 'booting') play('boot')
     if (p.phase !== state.phase && state.phase === 'glitch') play('glitch')
     if (p.phase === 'glitch' && state.phase === 'flash') play('whoosh')
+    if (p.channel !== state.channel) play('static')
   }, [state, play])
 }
 
@@ -56,6 +60,8 @@ export default function App() {
   const sfx = audio.play
   useStateSfx(state, sfx)
   const tape = useTape()
+  const rain = useRain()
+  const toggleRain = () => { sfx('click'); rain.toggle() }
 
   // Easter eggs: Konami "Shot Caller" mode, flippable postcard, 2AM lighting.
   const [shotCaller, setShotCaller] = useState(false)
@@ -82,6 +88,15 @@ export default function App() {
 
   const cart = state.cart != null ? cartridges[state.cart] : null
   const busy = state.phase === 'inserting' || state.phase === 'ejecting'
+  // PLAY-01: the aim game takes A / Enter / Start as "start round" (a counter the game watches).
+  const aimOn = state.phase === 'playing' && cart?.game === 'aim' && state.tv !== 'idle'
+  const [aimSignal, setAimSignal] = useState(0)
+  // ASK.SH terminal: open over the menu or a BIOS slide; anything that changes what's on the tube closes it.
+  const viewKey = `${state.power}-${state.phase}-${state.cart}-${state.channel}-${state.tv}`
+  const [askAt, setAskAt] = useState(null)
+  const askOpen = askAt === viewKey && state.tv === 'on'
+  const openAsk = () => { sfx('click'); setAskAt(viewKey) }
+  const closeAsk = useCallback(() => setAskAt(null), [])
   const click = (action) => () => { audio.play('click'); dispatch(action) }
   // Desk figurine easter egg: click → insert + boot the Player Profile (BIOS) cartridge.
   const bootBios = () => { audio.play('click'); dispatch({ type: 'insert', index: BIOS_INDEX }) }
@@ -121,11 +136,13 @@ export default function App() {
   }), [])
   const pressBtn = (btn) => {
     if ((btn === 'a' || btn === 'start') && deckAt != null) openZoom()
+    else if ((btn === 'a' || btn === 'start') && aimOn) setAimSignal((n) => n + 1)
     else press(btn)
   }
   const pressWithClick = (btn) => {
     audio.play('click')
     if (modalOpen) { if (btn === 'b') { setAchOpen(false); setPostcardOpen(false) } return }
+    if (askOpen) { if (btn === 'b') closeAsk(); return } // the terminal owns the controls while it's open
     if (trackKonami(btn)) return // the B and A that finish the Konami code don't eject / boot
     pressBtn(btn)
   }
@@ -175,7 +192,8 @@ export default function App() {
   // Keyboard: arrows / Enter / Esc, mirrored visually on the controller.
   useEffect(() => {
     const down = (e) => {
-      if (modalOpen || e.metaKey || e.ctrlKey || e.altKey) return // open dialogs own the keyboard
+      if (modalOpen || askOpen || e.metaKey || e.ctrlKey || e.altKey) return // open dialogs / the terminal own the keyboard
+      if (e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return // typing initials etc.
       const letter = LETTERS[e.key]
       if (letter) {
         if (!e.repeat) { sfx('click'); trackKonami(letter) }
@@ -188,7 +206,11 @@ export default function App() {
       e.preventDefault()
       if (!e.repeat) {
         sfx('click')
-        if (!trackKonami(btn)) { if (btn === 'a' && deckAt != null) setZoomAt(deckAt); else press(btn) }
+        if (!trackKonami(btn)) {
+          if (btn === 'a' && deckAt != null) setZoomAt(deckAt)
+          else if (btn === 'a' && aimOn) setAimSignal((n) => n + 1)
+          else press(btn)
+        }
       }
       setHeld((h) => new Set(h).add(btn))
     }
@@ -199,25 +221,29 @@ export default function App() {
     window.addEventListener('keydown', down)
     window.addEventListener('keyup', up)
     return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up) }
-  }, [press, sfx, deckAt, modalOpen, trackKonami])
+  }, [press, sfx, deckAt, modalOpen, askOpen, aimOn, trackKonami])
 
   // What the CRT shows.
   let screen = null
+  const channel = state.channel ? CHANNEL_LIST[state.channel - 1] : null
   if (state.tv !== 'idle') {
-    if (!state.power) screen = <NoSignalScreen />
+    if (channel) screen = <ChannelScreen index={state.channel} broadcast={broadcast} onWatch={() => sfx('click')} />
+    else if (askOpen) screen = <AskTerminal onClose={closeAsk} sfx={sfx} />
+    else if (!state.power) screen = <NoSignalScreen />
     else if (state.phase === 'inserting') screen = <InsertScreen cartridge={cartridges[state.held ?? state.cart]} />
     else if (state.phase === 'ejecting') screen = <InsertScreen />
     else if (state.phase === 'booting' && cart) screen = <BootScreen cartridge={cart} />
     else if (state.phase === 'glitch' && cart) screen = <GlitchScreen cartridge={cart} onBlow={() => dispatch({ type: 'blow' })} />
     else if (state.phase === 'flash') screen = <FlashScreen />
     else if (state.phase === 'title' && cart) screen = <TitleScreen cartridge={cart} onStart={() => { sfx('click'); dispatch({ type: 'pressA' }) }} />
-    else if (state.phase === 'playing' && cart) screen = <SlideScreen cartridge={cart} slide={state.slide} onZoom={openZoom} />
-    else screen = <MenuScreen cartridges={cartridges} stats={profile.stats} focus={state.focus} onPick={(i) => dispatch({ type: 'insert', index: i })} />
+    else if (aimOn) screen = <AimLab cartridge={cart} sfx={sfx} startSignal={aimSignal} />
+    else if (state.phase === 'playing' && cart) screen = <SlideScreen cartridge={cart} slide={state.slide} onZoom={openZoom} onAsk={cart.code === 'BIOS' ? openAsk : undefined} />
+    else screen = <MenuScreen cartridges={cartridges} stats={profile.stats} focus={state.focus} onPick={(i) => dispatch({ type: 'insert', index: i })} onAsk={openAsk} />
   }
 
   const showCart = cart && ['booting', 'title', 'playing', 'glitch', 'flash'].includes(state.phase)
   // Cover art carries its own arcade HUD, so the TV's OSD steps aside on the title screen.
-  const osd = state.phase === 'title' ? {} : {
+  const osd = state.phase === 'title' || channel || askOpen ? {} : aimOn ? { topLeft: 'AV-1 · VEDANT MAZUMDAR', topRight: cart.code } : {
     topLeft: 'AV-1 · VEDANT MAZUMDAR',
     topRight: state.power ? (showCart ? cart.code : state.phase === 'menu' ? 'MENU' : null) : null,
     bottomRight: !state.power || !showCart ? null
@@ -246,10 +272,15 @@ export default function App() {
         <h1 className="topbar-name">{profile.name.toUpperCase()}</h1>
         {shotCaller && <span className="topbar-badge" title="Konami code: Shot Caller unlocked">SHOT CALLER</span>}
         <p className="topbar-line" title={profile.tagline}>{profile.topbarLine}</p>
-        <a className="topbar-skip" href="#contact" onClick={goToContact}>CONTACT / SKIP <span aria-hidden="true">↓</span></a>
+        <a className="topbar-skip" href="#contact" onClick={goToContact}>CONTACT <span className="skip-long">/ SKIP </span><span aria-hidden="true">↓</span></a>
         <button type="button" className={`lamp-toggle ${night ? 'is-night' : ''}`} onClick={toggleNight} aria-pressed={night}
           aria-label={night ? 'Lighting: 2AM ranked-grind mode. Switch the desk lamp back on' : 'Lighting: desk lamp. Switch to 2AM mode'}>
           <span className="lamp-icon" aria-hidden="true" />{night ? '2AM' : 'LAMP'}
+        </button>
+        <button type="button" className={`rain-toggle ${rain.on ? 'is-on' : ''} ${rain.on && !audio.enabled ? 'is-muted' : ''}`} onClick={toggleRain} aria-pressed={rain.on}
+          aria-label={rain.on ? (audio.enabled ? 'Rain ambience on. Turn it off' : 'Rain ambience on, muted while SFX is off') : 'Rain ambience off. Turn it on'}
+          title={rain.on && !audio.enabled ? 'Muted while SFX is off' : undefined}>
+          <span className="rain-icon" aria-hidden="true" />RAIN
         </button>
         <button type="button" className={`sfx-toggle ${audio.enabled ? 'is-on' : ''}`} onClick={audio.toggle} aria-pressed={audio.enabled}>
           <span className="sfx-led" aria-hidden="true" />SFX {audio.enabled ? 'ON' : 'OFF'}
@@ -259,7 +290,7 @@ export default function App() {
       {/* Screen light spills onto the wall and desk in the colour of what's on the tube. */}
       <main
         className={`scene ${state.tv === 'on' ? 'is-lit' : ''}`}
-        style={{ '--screen-glow': achOpen ? '#2ee59d' : !state.power ? (shotCaller ? '#2ee59d' : '#3d55ff') : showCart ? cart.color : shotCaller ? '#2ee59d' : 'var(--color-phosphor)' }}
+        style={{ '--screen-glow': achOpen ? '#2ee59d' : channel && state.tv === 'on' ? channel.glow : askOpen ? '#39ff7a' : !state.power ? (shotCaller ? '#2ee59d' : '#3d55ff') : showCart ? cart.color : shotCaller ? '#2ee59d' : 'var(--color-phosphor)' }}
       >
         <div className="scene-top">
           <div className="scene-side scene-left">{wide && <WallProps onFlip={flipPostcard} />}</div>
@@ -270,10 +301,10 @@ export default function App() {
             <CrtTv
               state={state.tv}
               osd={osd}
-              contentKey={`${state.power}-${state.phase}-${state.cart}-${state.slide}`}
+              contentKey={`${state.power}-${state.phase}-${state.cart}-${state.slide}-${state.channel}-${askOpen}`}
               onPower={click({ type: 'tvPower' })}
-              onChannelUp={click({ type: 'next' })}
-              onChannelDown={click({ type: 'prev' })}
+              onChannelUp={click({ type: 'chUp' })}
+              onChannelDown={click({ type: 'chDown' })}
             >
               {screen}
             </CrtTv>

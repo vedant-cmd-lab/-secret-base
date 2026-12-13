@@ -13,7 +13,7 @@ export function NoSignalScreen() {
   )
 }
 
-export function MenuScreen({ cartridges, focus, onPick, stats }) {
+export function MenuScreen({ cartridges, focus, onPick, stats, onAsk }) {
   return (
     <div className="scr scr-menu">
       <p className="scr-pixel scr-title">SELECT CARTRIDGE</p>
@@ -35,12 +35,15 @@ export function MenuScreen({ cartridges, focus, onPick, stats }) {
           ))}
         </ul>
       )}
-      <p className="scr-foot">▲▼ CHOOSE · A BOOT</p>
+      <div className="scr-foot scr-foot-row">
+        <span>▲▼ CHOOSE · A BOOT · CH± TV</span>
+        {onAsk && <button type="button" className="ask-launch" onClick={onAsk}>&gt; ASK VEDANT</button>}
+      </div>
     </div>
   )
 }
 
-export function SlideScreen({ cartridge, slide, onZoom }) {
+export function SlideScreen({ cartridge, slide, onZoom, onAsk }) {
   const s = cartridge.slides[slide]
   if (s.deck) return <DeckSlide cartridge={cartridge} s={s} onZoom={onZoom} />
   const dense = s.items || s.chips
@@ -78,7 +81,10 @@ export function SlideScreen({ cartridge, slide, onZoom }) {
           {s.links.map((l) => <a key={l.href} {...linkProps(l.href)}>▶ {l.label}</a>)}
         </p>
       )}
-      <footer className="scr-foot">◀ ▶ SLIDE · B / SELECT EJECT</footer>
+      <footer className={`scr-foot ${onAsk ? 'scr-foot-row' : ''}`}>
+        <span>◀ ▶ SLIDE · B / SELECT EJECT</span>
+        {onAsk && <button type="button" className="ask-launch" onClick={onAsk}>&gt; ASK VEDANT</button>}
+      </footer>
     </article>
   )
 }
