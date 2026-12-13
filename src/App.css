@@ -82,7 +82,7 @@
   display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: clamp(2rem, 5vw, 4.5rem);
 }
 .console-slot { position: relative; width: clamp(280px, 38vw, 440px); }
-.controller-slot { width: clamp(240px, 28vw, 330px); }
+.controller-slot { position: relative; width: clamp(240px, 28vw, 330px); }
 
 .hint-arrow { font-family: var(--font-label); font-size: 13px; }
 .hint {

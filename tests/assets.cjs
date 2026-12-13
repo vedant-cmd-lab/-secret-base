@@ -23,7 +23,7 @@ const BASE_URL = process.env.BASE_URL || 'http://localhost:4173';
       console.log('og:image', meta['og:image']);
     }
     const pre = await p.evaluate(() => [...document.querySelectorAll('link[rel=preload][as=image]')].map(l => l.getAttribute('href')));
-    for (const f of ['poster', 'postcard', 'igl-sticker']) assert.ok(pre.includes(`/assets/props/${f}.webp`), f + ' preloaded');
+    for (const f of ['poster', 'postcard', 'igl-sticker', 'vedant-figurine']) assert.ok(pre.includes(`/assets/props/${f}.webp`), f + ' preloaded');
     const paper = await p.evaluate(() => ['.prop-poster', '.prop-postcard'].map(q => { const e = document.querySelector(q); return e ? getComputedStyle(e).backgroundImage : 'none' }));
     if (await p.evaluate(() => innerWidth >= 1200)) assert.ok(paper.every(b => b.includes('gradient')), 'poster/postcard have paper backing');
     // contact section: real-photo portrait beside the name, emerald border, actually loaded
@@ -67,7 +67,7 @@ const BASE_URL = process.env.BASE_URL || 'http://localhost:4173';
   const count = (re) => Object.keys(res).filter(k => re.test(k)).length;
   assert.equal(count(/\/assets\/sfx\/.*\.mp3$/), 5, 'all 5 sound files requested');
   assert.equal(count(/\/assets\/covers\//), 4, 'all 4 covers requested');
-  for (const f of ['poster', 'postcard', 'igl-sticker', 'vedant-16bit', 'vedant-portrait']) assert.ok(res[`/assets/props/${f}.webp`], f + ' requested');
+  for (const f of ['poster', 'postcard', 'igl-sticker', 'vedant-16bit', 'vedant-portrait', 'vedant-figurine']) assert.ok(res[`/assets/props/${f}.webp`], f + ' requested');
   for (const [k, v] of Object.entries(res)) assert.match(v, /^200 (image|audio)\//, k + ' → ' + v);
   assert.deepEqual(errs, [], 'console errors/warnings');
   console.log('ASSET CHECKS PASSED');

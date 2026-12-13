@@ -33,10 +33,33 @@ const osd = (p) => p.locator('.crt-osd').innerText().catch(() => '');
   assert.equal(await p.locator('a.skip-link[href="#contact"]').count(), 1); ok('skip-the-game link intact');
   await p.waitForTimeout(600);
   const props = await p.evaluate(() => [...document.querySelectorAll('.prop img, img.prop-sticker')].map(i => i.complete && i.naturalWidth > 0));
-  assert.equal(props.length, 3); assert.ok(props.every(Boolean)); assert.equal(await p.locator('.prop-cassette .cas-reel').count(), 2);
+  assert.equal(props.length, 4); assert.ok(props.every(Boolean)); assert.equal(await p.locator('.prop-cassette .cas-reel').count(), 2);
   const srcs = await p.evaluate(() => [...document.querySelectorAll('img')].map(i => i.getAttribute('src')).filter(s => s.includes('/props/')));
   assert.equal(new Set(srcs).size, srcs.length, 'no prop image repeated');
-  ok('desktop: 3 image props + CSS cassette, no repeated image');
+  ok('desktop: 4 image props (incl. figurine) + CSS cassette, no repeated image');
+  // desk figurine easter egg: right of the controller, hover lift + tooltip, click boots BIOS with sound
+  {
+    const fp = await ctx.newPage(); watch(fp, 'desktop-figurine');
+    await fp.goto(BASE_URL, { waitUntil: 'networkidle' }); await fp.waitForTimeout(400);
+    const geo = await fp.evaluate(() => { const f = document.querySelector('.prop-figurine').getBoundingClientRect(), c = document.querySelector('.pad').getBoundingClientRect(); return { h: f.height, left: f.left, padRight: c.right, overlapY: f.top < c.bottom && f.bottom > c.top } });
+    assert.ok(geo.h >= 120 && geo.h <= 150, 'figurine height ' + geo.h); assert.ok(geo.left > geo.padRight + 20 && geo.overlapY, 'figurine stands right of the controller ' + JSON.stringify(geo));
+    const shadows = await fp.locator('.prop-figurine .fig-shadow').count(); assert.equal(shadows, 2, 'two-layer contact shadow');
+    const tipOpacity = () => fp.locator('.fig-tip').evaluate(e => +getComputedStyle(e).opacity);
+    assert.equal(await tipOpacity(), 0);
+    await fp.hover('.prop-figurine'); await fp.waitForTimeout(400);
+    assert.equal(await tipOpacity(), 1); assert.equal(await fp.locator('.fig-tip').innerText(), 'Hey! Click to boot BIOS');
+    assert.ok(await fp.locator('.fig-img').evaluate(e => new DOMMatrix(getComputedStyle(e).transform).m42 < -2), 'figurine lifts on hover');
+    ok('figurine: right of controller, 2-layer shadow, hover lifts + shows "Hey! Click to boot BIOS"');
+    const before = await fp.evaluate(() => ({ ...window.__sfx }));
+    await fp.click('.prop-figurine'); await fp.waitForTimeout(150);
+    assert.ok(await fp.locator('.nes.is-powered').count(), 'console powered'); assert.match(await screenText(fp), /INSERTING BIOS/);
+    await fp.waitForTimeout(4500);
+    assert.match(await screenText(fp), /Origin Story/); assert.match(await osd(fp), /BIOS/);
+    const after = await fp.evaluate(() => ({ ...window.__sfx }));
+    assert.ok(after.osc + after.bufPlays > before.osc + before.bufPlays, 'figurine click played sound');
+    ok('figurine click from OFF: powers on, inserts + boots BIOS → Origin Story, with sound');
+    await fp.close();
+  }
   await p.screenshot({ path: out + '01-idle.png' });
 
   // 1) click-insert from fully OFF
@@ -256,7 +279,7 @@ const osd = (p) => p.locator('.crt-osd').innerText().catch(() => '');
   assert.equal(await t.locator('.scr-title-screen img[src="/assets/covers/cover-gamecraft.webp"]').count(), 1);
   await t.click('.scr-title-screen'); await t.waitForTimeout(250);
   assert.match(await screenText(t), /Problem/); ok('tablet: insert → GAMECRAFT cover → tap → Problem');
-  assert.equal(await t.locator('.wall-props, .prop-cassette').count(), 0); assert.equal(await t.locator('.prop-sticker').count(), 1); ok('tablet: wall/desk props hidden, sticker kept');
+  assert.equal(await t.locator('.wall-props, .prop-cassette, .prop-figurine').count(), 0); assert.equal(await t.locator('.prop-sticker').count(), 1); ok('tablet: wall/desk props hidden, sticker kept');
   await t.screenshot({ path: out + '08-tablet.png', fullPage: true });
 
   // ================= MOBILE (touch) =================
@@ -265,6 +288,7 @@ const osd = (p) => p.locator('.crt-osd').innerText().catch(() => '');
   const m = await mctx.newPage(); watch(m, 'mobile');
   await m.goto(URL, { waitUntil: 'networkidle' });
   assert.equal(await m.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0); ok('mobile: no horizontal page overflow');
+  assert.equal(await m.locator('.prop-figurine').count(), 0); ok('mobile: figurine hidden, console uncrowded');
   await m.screenshot({ path: out + '09-mobile-idle.png', fullPage: true });
   const rackScroll = await m.evaluate(() => { const r = document.querySelector('.shelf-rack'); return r.scrollWidth > r.clientWidth });
   ok(`mobile: rack ${rackScroll ? 'scrolls horizontally' : 'fits without scrolling'}`);

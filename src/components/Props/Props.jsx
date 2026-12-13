@@ -46,3 +46,18 @@ export function DeskCassette() {
     </div>
   )
 }
+
+/**
+ * Vinyl figurine of Vedant standing on the right of the desk. An easter egg:
+ * hover lifts it with a little wiggle, and clicking boots the Player Profile.
+ */
+export function DeskFigurine({ onBoot, disabled }) {
+  return (
+    <button type="button" className="prop prop-figurine" onClick={onBoot} disabled={disabled} aria-label="Vedant figurine: boot the Player Profile cartridge">
+      <span className="fig-shadow fig-shadow-ambient" aria-hidden="true" />
+      <span className="fig-shadow fig-shadow-contact" aria-hidden="true" />
+      <img className="fig-img" src="/assets/props/vedant-figurine.webp" alt="" width="140" height="320" decoding="async" draggable="false" />
+      <span className="fig-tip" aria-hidden="true">Hey! Click to boot BIOS</span>
+    </button>
+  )
+}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import CrtTv from './components/CrtTv/CrtTv.jsx'
 import { BootScreen, InsertScreen, MenuScreen, NoSignalScreen, SlideScreen, TitleScreen } from './components/CrtTv/Screens.jsx'
-import { DeskCassette, TvSticker, WallProps } from './components/Props/Props.jsx'
+import { DeskCassette, DeskFigurine, TvSticker, WallProps } from './components/Props/Props.jsx'
 import NesConsole from './components/NesConsole/NesConsole.jsx'
 import Controller from './components/Controller/Controller.jsx'
 import DeskCable from './components/Controller/DeskCable.jsx'
@@ -16,6 +16,7 @@ import './App.css'
 const KEYMAP = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Enter: 'a', Escape: 'b' }
 const WIDE = '(min-width: 1200px)'
 const warmCovers = []
+const BIOS_INDEX = cartridges.findIndex((c) => c.code === 'BIOS')
 
 function useMedia(query) {
   return useSyncExternalStore(
@@ -50,6 +51,8 @@ export default function App() {
   const cart = state.cart != null ? cartridges[state.cart] : null
   const busy = state.phase === 'inserting' || state.phase === 'ejecting'
   const click = (action) => () => { audio.play('click'); dispatch(action) }
+  // Desk figurine easter egg: click → insert + boot the Player Profile (BIOS) cartridge.
+  const bootBios = () => { audio.play('click'); dispatch({ type: 'insert', index: BIOS_INDEX }) }
   // Top-bar shortcut: smooth-scroll to the footer, then move focus there for keyboard and screen-reader users.
   const goToContact = (e) => {
     const el = document.getElementById('contact')
@@ -253,6 +256,7 @@ export default function App() {
             </div>
             <div className="controller-slot">
               <Controller onButton={pressWithClick} active={held} />
+              {wide && <DeskFigurine onBoot={bootBios} disabled={busy} />}
               <p className="keys-hint">← → slides · ↑ ↓ choose · Enter play · Esc eject</p>
             </div>
           </div>

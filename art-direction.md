@@ -209,6 +209,12 @@ Respect `prefers-reduced-motion`: replace tilts/flicker with simple fades, keep 
   California postcard is kept in `references/originals/postcard-california*.webp`), `igl-sticker.webp` (on the TV corner).
   The desk cassette ("VENROX · RANKED MIX") is built in CSS, not an image: the old LP sleeve repeated the
   old California postcard's beach art, so it was retired (original kept in `references/originals/lp-california.webp`).
+  The desk figurine (`vedant-figurine.webp`, transparent, cropped tight so its round base fills the width)
+  stands just right of the controller, base level with the controller's front edge, 146px tall (126px at
+  ≤1365px wide or ≤820px tall). Two-layer shadow: a tight near-black contact ellipse under the base plus
+  a wide blurred ambient one pushed front-right, away from the top-left lamp. It's an easter egg: hover
+  lifts + wiggles it with a "Hey! Click to boot BIOS" tip; click inserts and boots the Player Profile.
+  Original kept in `references/originals/vedant-figurine-original.webp`.
   Wall + desk props show at ≥1200px only; the sticker shows everywhere.
 - Props are preloaded in `index.html` (`fetchpriority="high"`; poster/postcard only at ≥1200px) and their
   frames carry an aged-paper gradient, so tape and pin never hang over bare wall while the images load.

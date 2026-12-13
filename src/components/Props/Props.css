@@ -119,3 +119,55 @@
 @media (max-width: 1365px) {
   .prop-cassette { width: 150px; }
 }
+
+/* ---------- vinyl figurine on the right of the desk (easter egg → boots BIOS) ---------- */
+/* Image is cropped tight to the figure: the round base spans the full width at the very bottom. */
+.prop-figurine {
+  --fig-h: 146px;
+  width: calc(var(--fig-h) * 140 / 320); height: var(--fig-h);
+  /* stands just right of the controller, base level with the controller's front edge (above the keys hint) */
+  left: calc(100% + clamp(36px, 5.5vw, 110px)); bottom: 22px; z-index: 2;
+  padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.prop-figurine:disabled { cursor: default; }
+.fig-img { position: relative; z-index: 1; display: block; width: 100%; height: 100%; transform-origin: 50% 100%; transition: transform 260ms cubic-bezier(.3, 1.6, .5, 1);
+  /* lamp is top-left: a faint warm rim on the left, the right side falls into shade */
+  filter: drop-shadow(-1px -1px 0 rgba(255,190,120,.18)) brightness(.96); }
+/* Two-layer contact shadow on the walnut, cast down and to the right, away from the lamp. */
+.fig-shadow { position: absolute; border-radius: 50%; pointer-events: none; transition: transform 260ms ease, opacity 260ms ease; }
+.fig-shadow-contact { /* tight, dark: where the base actually touches the desk */
+  left: -3%; width: 106%; bottom: -2.5%; height: 8%;
+  background: radial-gradient(closest-side, rgba(3,1,0,.95), rgba(3,1,0,.7) 55%, transparent);
+  filter: blur(1.5px); transform-origin: 50% 50%;
+}
+.fig-shadow-ambient { /* soft, wide occlusion pushed toward the front-right */
+  left: 2%; width: 140%; bottom: -8%; height: 17%;
+  background: radial-gradient(closest-side, rgba(14,5,1,.7), rgba(14,5,1,.32) 55%, transparent);
+  filter: blur(7px);
+}
+.fig-tip {
+  position: absolute; z-index: 3; left: 50%; bottom: calc(100% + 6px); transform: translate(-50%, 4px);
+  white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 160ms ease, transform 160ms ease;
+  font-family: var(--font-pixel); font-size: 8px; line-height: 1; letter-spacing: .04em; color: #071;
+  background: var(--color-phosphor); padding: 7px 8px 6px; border-radius: 3px; box-shadow: 2px 2px 0 #0a3d1a, 0 0 12px rgba(125,255,161,.35);
+}
+.fig-tip::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -4px; border: 4px solid transparent; border-top-color: var(--color-phosphor); }
+.prop-figurine:not(:disabled):hover .fig-img, .prop-figurine:not(:disabled):focus-visible .fig-img { animation: fig-wiggle 620ms ease-in-out; transform: translateY(-7px); }
+.prop-figurine:not(:disabled):hover .fig-shadow, .prop-figurine:not(:disabled):focus-visible .fig-shadow { transform: scale(.82); opacity: .6; }
+.prop-figurine:not(:disabled):hover .fig-tip, .prop-figurine:not(:disabled):focus-visible .fig-tip { opacity: 1; transform: translate(-50%, 0); }
+.prop-figurine:active .fig-img { transform: translateY(-2px) scale(.98); }
+.prop-figurine:focus-visible { outline: none; }
+.prop-figurine:focus-visible .fig-img { filter: drop-shadow(0 0 2px var(--color-phosphor)) drop-shadow(0 0 2px var(--color-phosphor)); }
+@keyframes fig-wiggle {
+  0% { transform: translateY(0) rotate(0) }
+  30% { transform: translateY(-7px) rotate(-4deg) }
+  55% { transform: translateY(-7px) rotate(3deg) }
+  78% { transform: translateY(-7px) rotate(-1.5deg) }
+  100% { transform: translateY(-7px) rotate(0) }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prop-figurine:not(:disabled):hover .fig-img, .prop-figurine:not(:disabled):focus-visible .fig-img { animation: none; transform: translateY(-3px); }
+}
+@media (max-width: 1199px) { .prop-figurine { display: none; } }
+@media (min-width: 1200px) and (max-width: 1365px) { .prop-figurine { --fig-h: 126px; } }
+@media (min-width: 1200px) and (max-height: 820px) { .prop-figurine { --fig-h: 126px; } }
