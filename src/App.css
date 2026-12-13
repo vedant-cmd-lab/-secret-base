@@ -198,3 +198,73 @@
 
 /* ---------- cable: tight contact shadow + soft ambient shadow ---------- */
 .desk-cable-ambient { stroke: rgba(20,8,2,.38); stroke-width: 10; transform: translate(4px, 9px); filter: blur(5px); }
+
+/* ---------- lighting toggle: LAMP (warm desk lamp) / 2AM (late-night ranked grind) ---------- */
+.lamp-toggle {
+  display: inline-flex; align-items: center; gap: .5rem; cursor: pointer;
+  font-family: var(--font-pixel); font-size: 9px; letter-spacing: .06em; color: #cfc6b4;
+  padding: .55rem .8rem; border: 0; border-radius: 4px;
+  background: linear-gradient(180deg, #3a3633, #282523);
+  box-shadow: 0 3px 0 #120f0d, inset 0 1px 0 rgba(255,255,255,.1);
+  transition: transform 80ms ease-out, box-shadow 80ms;
+}
+.lamp-toggle:active { transform: translateY(2px); box-shadow: 0 1px 0 #120f0d; }
+.lamp-toggle:focus-visible { outline: 2px solid var(--color-phosphor); outline-offset: 2px; }
+.lamp-icon { width: 8px; height: 8px; border-radius: 50%; background: var(--color-lamp-warm); box-shadow: 0 0 6px var(--color-lamp-warm); }
+.lamp-toggle.is-night .lamp-icon { background: transparent; box-shadow: inset 3px -2px 0 0 #b9c6ff; } /* crescent moon */
+.topbar-skip + .lamp-toggle { margin-left: 0; }
+.lamp-toggle, .sfx-toggle { flex: none; white-space: nowrap; }
+.lamp-toggle + .sfx-toggle { margin-left: 0; }
+
+/* 2AM: the overhead lamp goes off. Wall, desk and props fall into shadow; the CRT, its light spill
+   and the hardware LEDs carry the room. Filters here are brightness only (no blur). */
+.room.is-2am {
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.01) 0 2px, transparent 2px 46px),
+    linear-gradient(180deg, #0d0c0f 0%, #09080a 60%);
+}
+.room.is-2am .scene { background: radial-gradient(ellipse 85% 95% at 46% 34%, transparent 30%, rgba(2,2,4,.8) 100%); }
+.room.is-2am .desk {
+  background:
+    linear-gradient(180deg, rgba(2,1,1,.8) 0, rgba(2,1,1,.45) 8px, rgba(2,1,1,.15) 30px, transparent 70px),
+    radial-gradient(ellipse 60% 110% at 50% 0%, transparent 30%, rgba(3,2,1,.78) 100%),
+    repeating-linear-gradient(176deg, rgba(0,0,0,.1) 0 3px, transparent 3px 11px, rgba(255,210,160,.02) 11px 13px, transparent 13px 29px),
+    linear-gradient(180deg, #3a2719 0%, #2b1c11 35%, #1d130b 100%);
+}
+.room.is-2am .desk::before { background: linear-gradient(180deg, transparent, rgba(2,1,1,.45) 70%, rgba(2,1,1,.65)); }
+.room.is-2am .topbar-line { color: rgba(244,234,216,.62); }
+.prop-poster, .wall-shelf, .desk-rack, .cas-body, .fig-img, .console-slot .nes, .pad, .nes-led { transition: filter 450ms ease; }
+.room.is-2am .prop-poster { filter: brightness(.5) saturate(.85); }
+.room.is-2am .prop-postcard { filter: drop-shadow(1px 2px 1.5px rgba(4,2,1,.6)) drop-shadow(6px 16px 16px rgba(20,8,2,.5)) brightness(.5) saturate(.85); }
+.room.is-2am .wall-shelf, .room.is-2am .desk-rack { filter: brightness(.6) saturate(.9); }
+.room.is-2am .cas-body, .room.is-2am .fig-img { filter: brightness(.55) saturate(.85); }
+.room.is-2am .console-slot .nes, .room.is-2am .pad { filter: brightness(.68) saturate(.95); }
+/* the LED sits inside the dimmed console: counter-brighten it and widen its glow so it pops */
+.room.is-2am .nes-led.is-on { filter: brightness(1.55); box-shadow: 0 0 1.4cqw var(--color-led-red), 0 0 5cqw rgba(255,59,47,.75); }
+/* stronger screen spill on the wall and the varnish */
+.tv-wall-glow::after { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 600ms ease;
+  background: radial-gradient(ellipse 42% 52% at 50% 45%, color-mix(in srgb, var(--screen-glow) 30%, transparent), transparent 100%); }
+.room.is-2am .tv-wall-glow::after { opacity: 1; }
+.room.is-2am .desk-glow {
+  background:
+    radial-gradient(ellipse 32% 46% at 50% 0%, color-mix(in srgb, var(--screen-glow) 62%, transparent), transparent 100%),
+    radial-gradient(ellipse 56% 100% at 50% 0%, color-mix(in srgb, var(--screen-glow) 26%, transparent), transparent 100%);
+}
+
+/* ---------- Konami secret mode: emerald-gold room accents ---------- */
+.topbar-badge {
+  align-self: center; flex: none; font-family: var(--font-pixel); font-size: 8px; letter-spacing: .06em; line-height: 1;
+  color: #1a1204; background: #ffc94a; padding: 5px 6px 4px; border-radius: 3px;
+  box-shadow: 0 0 0 2px #2ee59d, 0 0 12px rgba(255,201,74,.45);
+}
+.room.is-shotcaller .topbar-name { color: #ffc94a; text-shadow: 0 0 8px rgba(255,201,74,.5), 0 0 18px rgba(46,229,157,.4); }
+.room.is-shotcaller .scene::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 55% 40% at 50% 12%, rgba(255,201,74,.1), transparent 70%),
+    radial-gradient(ellipse 45% 30% at 50% 62%, rgba(46,229,157,.08), transparent 75%);
+}
+.room.is-shotcaller .desk { box-shadow: inset 0 10px 18px rgba(0,0,0,.35), inset 0 -18px 0 var(--color-desk-edge), inset 0 -20px 0 rgba(255,201,74,.16), inset 0 2px 0 rgba(255,201,74,.18), 0 -1px 0 rgba(46,229,157,.18); }
+@media (prefers-reduced-motion: reduce) {
+  .prop-poster, .wall-shelf, .desk-rack, .cas-body, .fig-img, .console-slot .nes, .pad, .nes-led, .tv-wall-glow::after { transition: none; }
+}

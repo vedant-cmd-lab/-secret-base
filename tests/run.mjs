@@ -14,6 +14,7 @@ const suites = [
   ['reducer (state machine)', 'tests/reducer.test.mjs'],
   ['interactions: desktop / tablet / mobile', 'tests/e2e.cjs'],
   ['sound effects', 'tests/sfx.cjs'],
+  ['easter eggs', 'tests/eggs.cjs'],
   ['assets, metadata, overflow', 'tests/assets.cjs'],
   ['above the fold', 'tests/fold.cjs'],
 ]

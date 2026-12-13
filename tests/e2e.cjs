@@ -212,9 +212,11 @@ const osd = (p) => p.locator('.crt-osd').innerText().catch(() => '');
   await p.click('.scr-item >> nth=1');
   await p.waitForTimeout(3700);
   assert.equal(await p.locator('.scr-title-screen img[src="/assets/covers/cover-pepperfry.webp"]').count(), 1); ok('on-screen menu pick boots PEPPERFRY CX → cover');
-  // RESET replays boot; console power off/on reboots inserted cart
+  // RESET glitches, blowing reboots; console power off/on reboots inserted cart
   await p.click('button[aria-label="RESET"]'); await p.waitForTimeout(300);
-  assert.match(await screenText(p), /READING MATCH-02/); ok('RESET replays boot');
+  assert.match(await screenText(p), /BLOW ON CARTRIDGE/); // RESET with a cart in → dusty-cartridge glitch
+  await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press('Enter'); await p.waitForTimeout(450);
+  assert.match(await screenText(p), /READING MATCH-02/); ok('RESET → glitch → blow (Enter) replays boot');
   await p.waitForTimeout(2000);
   await p.click('button[aria-label="POWER"]'); await p.waitForTimeout(300);
   assert.match(await screenText(p), /NO SIGNAL/);

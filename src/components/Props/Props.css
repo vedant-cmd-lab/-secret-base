@@ -19,6 +19,8 @@
 .prop-poster::after { right: -14px; transform: rotate(28deg); }
 
 .prop-postcard {
+  display: block; padding: 0; border: 0; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform 240ms cubic-bezier(.3, 1.4, .5, 1);
   width: 70%; right: 0; bottom: 0; transform: rotate(5deg);
   aspect-ratio: 720 / 509; background: linear-gradient(170deg, #efe4cc, #dccbaa); /* card stock under the pin */
   border-radius: 6px; overflow: visible;
@@ -26,6 +28,8 @@
   filter: drop-shadow(1px 2px 1.5px rgba(4,2,1,.6)) drop-shadow(6px 16px 16px rgba(20,8,2,.5)) brightness(.86);
 }
 .prop-postcard img { border-radius: 6px; }
+.prop-postcard:hover, .prop-postcard:focus-visible { transform: rotate(1.5deg) translateY(-4px) scale(1.02); z-index: 3; }
+.prop-postcard:focus-visible { outline: 2px solid var(--color-phosphor); outline-offset: 4px; }
 .prop-pin {
   position: absolute; top: 6px; left: 50%; width: 14px; height: 14px; border-radius: 50%; transform: translateX(-50%);
   background: radial-gradient(circle at 35% 30%, #ff8a7a, #c4261b 60%, #7a120c);
@@ -42,11 +46,16 @@
 /* ---------- cassette on the desk (CSS-built) ---------- */
 .prop-cassette {
   container-type: inline-size;
-  width: 178px; left: max(1.5rem, calc(50% - 680px)); bottom: 2.6rem;
-  transform: rotate(-9deg);
+  width: 178px; left: max(1.5rem, calc(50% - 680px)); bottom: 2.6rem; z-index: 2;
+  padding: 0; border: 0; background: none; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent;
 }
+.cas-body { display: block; transform: rotate(-9deg); transition: transform 220ms cubic-bezier(.3, 1.5, .5, 1); }
+.prop-cassette:hover .cas-body, .prop-cassette:focus-visible .cas-body { transform: rotate(-7deg) translateY(-5px); }
+.prop-cassette:active .cas-body { transform: rotate(-8deg) translateY(-1px); }
+.prop-cassette:focus-visible { outline: none; }
+.prop-cassette:focus-visible .cas-shell { outline: 2px solid var(--color-phosphor); outline-offset: 4px; }
 .cas-shell {
-  position: relative; aspect-ratio: 1.58; border-radius: 4cqw;
+  display: block; position: relative; aspect-ratio: 1.58; border-radius: 4cqw;
   background:
     var(--grain) 0 0 / 60cqw 60cqw,
     linear-gradient(180deg, rgba(255,255,255,.1), transparent 14%, transparent 86%, rgba(0,0,0,.3)),
@@ -112,6 +121,35 @@
   display: flex; justify-content: space-around; align-items: center; padding: 0 12cqw;
 }
 .cas-foot span { width: 3.2cqw; height: 3.2cqw; border-radius: 50%; background: #070707; box-shadow: inset 0 .4cqw .4cqw #000, 0 .2cqw 0 rgba(255,255,255,.1); }
+
+/* playing: reels spin, a tiny ▶ glows on the shell */
+.cas-play {
+  position: absolute; left: 4cqw; bottom: 2.4cqw; font-size: 6cqw; line-height: 1; color: var(--color-phosphor);
+  text-shadow: 0 0 1.5cqw rgba(125,255,161,.9), 0 0 4cqw rgba(125,255,161,.5); opacity: 0; transition: opacity 200ms;
+}
+.prop-cassette.is-playing .cas-play { opacity: 1; animation: cas-led 1.8s ease-in-out infinite; }
+.prop-cassette.is-playing .cas-reel { animation: cas-spin 1.5s linear infinite; }
+.prop-cassette.is-playing .cas-reel + .cas-tape + .cas-reel { animation-duration: 1.9s; } /* take-up reel turns slower */
+@keyframes cas-spin { to { transform: rotate(360deg) } }
+@keyframes cas-led { 50% { opacity: .55 } }
+
+/* shared hover cue for clickable props */
+.prop-tip {
+  position: absolute; z-index: 5; left: 50%; bottom: calc(100% + 8px); transform: translate(-50%, 4px);
+  white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 160ms ease, transform 160ms ease;
+  font-family: var(--font-pixel); font-size: 8px; line-height: 1; letter-spacing: .04em; color: #071;
+  background: var(--color-phosphor); padding: 7px 8px 6px; border-radius: 3px; box-shadow: 2px 2px 0 #0a3d1a, 0 0 12px rgba(125,255,161,.35);
+}
+.prop-tip::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -4px; border: 4px solid transparent; border-top-color: var(--color-phosphor); }
+.prop-cassette:hover .prop-tip, .prop-cassette:focus-visible .prop-tip,
+.prop-postcard:hover .prop-tip, .prop-postcard:focus-visible .prop-tip { opacity: 1; transform: translate(-50%, 0); }
+.prop-postcard .prop-tip { bottom: auto; top: calc(100% + 10px); }
+.prop-postcard .prop-tip::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--color-phosphor); }
+
+@media (prefers-reduced-motion: reduce) {
+  .prop-cassette.is-playing .cas-reel, .prop-cassette.is-playing .cas-play { animation: none; }
+  .cas-body, .prop-postcard { transition: none; }
+}
 
 @media (max-width: 1199px) {
   .prop-cassette { display: none; }

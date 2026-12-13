@@ -1,4 +1,5 @@
 import { reducer, initialState } from '../src/hooks/useSecretBase.js'
+import { konamiStep } from '../src/hooks/konami.js'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { cartridges } from '../src/data/projects.js'
@@ -42,4 +43,19 @@ assert.equal(mid.cart, 2); assert.equal(mid.held, null)
 // drag hover opens lid; empty-bay eject toggles lid
 assert.equal(R(on, {type:'patch',patch:{phase:'menu'}}, { type: 'dragHover', over: true }).lidOpen, true)
 assert.equal(R(initialState, { type: 'eject' }).lidOpen, true)
+// RESET with a cart in: glitch → blow (A or 'blow') → flash → boot straight to slide 1
+let g = R(s, { type: 'reset' }); assert.equal(g.phase, 'glitch'); assert.equal(g.seq.kind, 'halt', 'glitch cancels pending timers')
+assert.equal(R(g, { type: 'reset' }), g, 'RESET while glitched is a no-op')
+assert.equal(R(g, { type: 'next' }).phase, 'glitch', 'slides frozen while glitched')
+let bl = R(g, { type: 'pressA' }); assert.equal(bl.phase, 'flash'); assert.equal(bl.seq.kind, 'blow'); assert.equal(bl.slide, 0)
+assert.equal(R(g, { type: 'blow' }).phase, 'flash')
+assert.equal(R(initialState, { type: 'reset' }), initialState, 'RESET with no power / no cart does nothing')
+assert.equal(R(bl, { type: 'blow' }), bl, 'blow only works on the glitch screen')
+// Konami tracker
+let kh = [], kr
+const steps = ['up', 'up', 'up', 'down', 'down', 'left', 'right', 'left', 'right', 'b', 'a'].map((t) => (kr = konamiStep(kh, t), kh = kr.history, kr))
+assert.ok(steps.at(-1).done, 'Konami completes even with an extra leading ↑')
+assert.deepEqual(steps.map((x) => x.suppress), [false, false, false, false, false, false, false, false, false, true, true], 'only the finishing B and A skip their game action')
+assert.equal(konamiStep(['up', 'up', 'down', 'down', 'left', 'right', 'left', 'right'], 'a').suppress, false, 'a wrong key breaks the code')
+assert.equal(konamiStep([], 'b').suppress, false, 'a lone B still ejects')
 console.log('reducer tests: all passed')

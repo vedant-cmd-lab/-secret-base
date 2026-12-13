@@ -7,8 +7,10 @@ import { cartridges } from '../data/projects.js'
  *
  * tv        'idle' | 'on' | 'off'           CRT warm-up / spot-killer animations
  * power     console power
- * phase     'menu' | 'inserting' | 'booting' | 'title' | 'playing' | 'ejecting'
- *           ('title' = cover art + PRESS START, only for cartridges with a cover)
+ * phase     'menu' | 'inserting' | 'booting' | 'title' | 'playing' | 'ejecting' | 'glitch' | 'flash'
+ *           ('title' = cover art + PRESS START, only for cartridges with a cover;
+ *            'glitch' = RESET with a cart in: scrambled pixels until you blow on it;
+ *            'flash' = the bright frame between blowing and the reboot)
  * cart      index of the cartridge physically in the console (null = empty bay)
  * held      index picked off the shelf, on its way into the console
  * cartAnim  null | 'in' | 'seated' | 'out'   bay animation for `cart`
@@ -75,8 +77,13 @@ export function reducer(s, a) {
         : { ...s, power: true, tv: 'on', lidOpen: false }
 
     case 'reset':
-      if (!s.power || busy || s.cart == null) return s
-      return startSeq(s, { kind: 'boot', index: s.cart }, { phase: 'booting', slide: 0 })
+      // Classic dusty-cartridge crash: RESET with a cart in scrambles the screen until you blow on it.
+      if (!s.power || busy || s.cart == null || s.phase === 'glitch' || s.phase === 'flash') return s
+      return startSeq(s, { kind: 'halt' }, { phase: 'glitch', tv: 'on' })
+
+    case 'blow':
+      if (s.phase !== 'glitch') return s
+      return startSeq(s, { kind: 'blow' }, { phase: 'flash', slide: 0 })
 
     case 'insert':
       return insert(s, a.index)
@@ -112,6 +119,8 @@ export function reducer(s, a) {
       if (!s.power) return reducer({ ...s, tv: 'on' }, { type: 'consolePower' })
       if (!tvOn) return { ...s, tv: 'on' }
       if (busy) return s
+      if (s.phase === 'glitch') return reducer(s, { type: 'blow' })
+      if (s.phase === 'flash') return s
       // Skipping the boot also cancels its timer, so it can't bounce you back to the cover later.
       if (s.phase === 'booting') return startSeq(s, { kind: 'halt' }, { phase: afterBoot(s.cart) })
       if (s.phase === 'title') return { ...s, phase: 'playing', slide: 0 }
@@ -150,6 +159,10 @@ function timeline(seq) {
       break
     case 'boot':
       steps.push([BOOT_MS, { phase: afterBoot(seq.index) }])
+      break
+    case 'blow': // flash clears the glitch, then a clean boot straight to slide 1
+      steps.push([260, { phase: 'booting', slide: 0 }])
+      steps.push([BOOT_MS, { phase: 'playing', slide: 0 }])
       break
     default: // 'halt' — just cancels running timers
   }

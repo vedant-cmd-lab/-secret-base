@@ -1,4 +1,5 @@
 // What the CRT displays for each system state. Copy comes from src/data/projects.js.
+import { useMemo } from 'react'
 import { linkProps } from '../../utils/links.js'
 import './Screens.css'
 
@@ -133,4 +134,35 @@ export function TitleScreen({ cartridge, onStart }) {
       <img src={cartridge.cover} alt={cartridge.coverAlt} draggable="false" />
     </button>
   )
+}
+
+/**
+ * RESET with a cartridge in: the classic dusty-contacts crash. Scrambled 8-bit blocks in the cart's
+ * colours until you blow on it (button, Enter or A).
+ */
+export function GlitchScreen({ cartridge, onBlow }) {
+  const blocks = useMemo(() => {
+    const pal = [cartridge.color, '#ff3b2f', '#18d4c4', '#ffcf5a', '#f4ead8', '#0b0f0c', '#8f5bff', '#0b0f0c']
+    let seed = cartridge.code.split('').reduce((a, c) => a + c.charCodeAt(0), 7)
+    const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280)
+    return Array.from({ length: 16 * 12 }, () => pal[Math.floor(rnd() * pal.length)])
+  }, [cartridge])
+  return (
+    <div className="scr scr-glitch" style={{ '--accent': cartridge.color }}>
+      <div className="scr-glitch-grid" aria-hidden="true">
+        {blocks.map((c, i) => <span key={i} style={{ background: c }} />)}
+      </div>
+      <div className="scr-glitch-bands" aria-hidden="true" />
+      <div className="scr-glitch-panel">
+        <p className="scr-pixel scr-glitch-err">ERR 0x1995 · {cartridge.code} NOT READING</p>
+        <button type="button" className="scr-pixel scr-blow" onClick={onBlow}>BLOW ON CARTRIDGE</button>
+        <p className="scr-glitch-hint">A / ENTER</p>
+      </div>
+    </div>
+  )
+}
+
+/** The bright frame between blowing on the cart and the clean reboot. */
+export function FlashScreen() {
+  return <div className="scr scr-flash" aria-hidden="true" />
 }

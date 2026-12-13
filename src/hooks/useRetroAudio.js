@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 
 /*
  * Retro SFX: recorded MP3s first, Web Audio synth as the fallback.
@@ -70,7 +70,7 @@ function loadFiles() {
 }
 
 /* ---------- synth building blocks ---------- */
-function tone(type, freq, at, dur, gain, freqEnd) {
+function tone(type, freq, at, dur, gain, freqEnd, dest = master) {
   const t = ctx.currentTime + at
   const o = ctx.createOscillator()
   const g = ctx.createGain()
@@ -80,12 +80,12 @@ function tone(type, freq, at, dur, gain, freqEnd) {
   g.gain.setValueAtTime(0.0001, t)
   g.gain.exponentialRampToValueAtTime(gain, t + 0.004)
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
-  o.connect(g).connect(master)
+  o.connect(g).connect(dest)
   o.start(t)
   o.stop(t + dur + 0.02)
 }
 
-function noise(at, dur, gain, filterType = 'bandpass', freq = 2000, q = 1) {
+function noise(at, dur, gain, filterType = 'bandpass', freq = 2000, q = 1, dest = master) {
   const t = ctx.currentTime + at
   const src = ctx.createBufferSource()
   src.buffer = noiseBuf
@@ -96,7 +96,7 @@ function noise(at, dur, gain, filterType = 'bandpass', freq = 2000, q = 1) {
   const g = ctx.createGain()
   g.gain.setValueAtTime(gain, t)
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
-  src.connect(f).connect(g).connect(master)
+  src.connect(f).connect(g).connect(dest)
   src.start(t, Math.random() * 0.5)
   src.stop(t + dur + 0.02)
 }
@@ -135,6 +135,30 @@ const SYNTH = {
     tone('square', 1318.5, 0.36, 0.5, 0.045)
     tone('triangle', 261.6, 0.36, 0.5, 0.12)
   },
+  fanfare() { // Konami unlock: quick 8-bit victory run into a held major chord
+    const run = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5]
+    run.forEach((f, i) => tone('square', f, i * 0.075, 0.09, 0.07))
+    const hold = 0.48
+    tone('square', 1318.5, hold, 0.62, 0.06); tone('square', 1046.5, hold, 0.62, 0.05); tone('square', 1567.98, hold + 0.02, 0.6, 0.035)
+    tone('triangle', 261.63, 0, 0.3, 0.14); tone('triangle', 392, 0.3, 0.16, 0.12); tone('triangle', 523.25, hold, 0.7, 0.14)
+    noise(hold, 0.25, 0.05, 'highpass', 6000)
+  },
+  glitch() { // cartridge crash: bit-crushed chirps + static
+    ;[880, 233, 1760, 140, 622].forEach((f, i) => tone('square', f, i * 0.045, 0.04, 0.06, f * (i % 2 ? 1.6 : 0.5)))
+    noise(0, 0.28, 0.12, 'bandpass', 3200, 0.7)
+  },
+  whoosh() { // blowing on the cartridge: white noise through a sweeping band-pass, breathy swell and fade
+    const t = ctx.currentTime, dur = 0.62
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.9
+    bp.frequency.setValueAtTime(420, t); bp.frequency.exponentialRampToValueAtTime(2600, t + 0.22); bp.frequency.exponentialRampToValueAtTime(900, t + dur)
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200
+    const g = ctx.createGain()
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.09); g.gain.exponentialRampToValueAtTime(0.22, t + 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+    src.connect(bp).connect(lp).connect(g).connect(master)
+    src.start(t, Math.random() * 0.3); src.stop(t + dur + 0.05)
+    tone('sine', 1900, 0.5, 0.12, 0.03, 2600) // the little "ding" of a clean contact
+  },
 }
 
 function playBuffer(buf, gain = 1) {
@@ -151,6 +175,80 @@ export function playSfx(name) {
   const buf = buffers[FILES[name]]
   if (buf) playBuffer(buf, FILE_GAIN[name])
   else SYNTH[name]?.()
+}
+
+/* ---------- VENROX · RANKED MIX: a soft lo-fi chiptune loop for the desk cassette ----------
+ * Scheduled a beat ahead on the Web Audio clock (no timers drive the notes themselves), on its own bus:
+ * low gain + a warm low-pass, so the recorded foley always sits on top. Muting SFX stops the tape.
+ */
+const TAPE_BPM = 82
+const BEAT = 60 / TAPE_BPM
+// Am9 → Fmaj7 → Cmaj7 → G6, one bar each; [bass, arp tones...]
+const CHORDS = [
+  [110, 220, 261.63, 329.63, 392, 493.88],
+  [87.31, 174.61, 220, 261.63, 329.63, 440],
+  [130.81, 196, 246.94, 329.63, 392, 493.88],
+  [98, 196, 246.94, 293.66, 329.63, 392],
+]
+const ARP = [0, 2, 1, 3, 2, 4, 3, 1] // eighth-note pattern into each chord's arp tones
+const tape = { playing: false, bus: null, hiss: null, timer: null, next: 0, step: 0, listeners: new Set() }
+const emitTape = () => tape.listeners.forEach((fn) => fn())
+
+function scheduleTape() {
+  const ahead = ctx.currentTime + 0.3
+  while (tape.next < ahead) {
+    const at = tape.next - ctx.currentTime
+    const eighth = tape.step % 8, bar = Math.floor(tape.step / 8) % CHORDS.length
+    const [bass, ...arp] = CHORDS[bar]
+    if (eighth === 0 || eighth === 4) { tone('triangle', bass, at, BEAT * 1.7, 0.16, null, tape.bus); tone('sine', 62, at, 0.16, 0.22, 40, tape.bus) }
+    if (eighth === 0) { tone('triangle', arp[1] * 2, at, BEAT * 3.6, 0.025, null, tape.bus); tone('triangle', arp[3] * 2 * 1.003, at, BEAT * 3.6, 0.02, null, tape.bus) }
+    if (eighth === 4) noise(at, 0.09, 0.07, 'bandpass', 1800, 0.8, tape.bus) // soft brushed snare
+    if (eighth % 2 === 1) noise(at, 0.03, 0.035, 'highpass', 7000, 1, tape.bus) // closed hat on the off-beat
+    const swing = eighth % 2 ? 0.035 : 0
+    tone('square', arp[ARP[eighth] % arp.length] * 2, at + swing, BEAT * 0.42, 0.028, null, tape.bus)
+    tape.next += BEAT / 2
+    tape.step++
+  }
+}
+
+export function startTape() {
+  if (tape.playing || !enabled || !ensureContext()) return
+  const t = ctx.currentTime
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; lp.Q.value = 0.4
+  const bus = ctx.createGain(); bus.gain.setValueAtTime(0.0001, t); bus.gain.exponentialRampToValueAtTime(0.42, t + 0.8)
+  bus.connect(lp).connect(master)
+  const hiss = ctx.createBufferSource(); hiss.buffer = noiseBuf; hiss.loop = true // tape hiss bed
+  const hf = ctx.createBiquadFilter(); hf.type = 'bandpass'; hf.frequency.value = 5000; hf.Q.value = 0.5
+  const hg = ctx.createGain(); hg.gain.value = 0.012
+  hiss.connect(hf).connect(hg).connect(bus); hiss.start(t)
+  Object.assign(tape, { playing: true, bus, hiss, next: t + 0.12, step: 0 })
+  scheduleTape()
+  tape.timer = setInterval(scheduleTape, 90)
+  emitTape()
+}
+
+export function stopTape() {
+  if (!tape.playing) return
+  clearInterval(tape.timer)
+  const { bus, hiss } = tape
+  if (ctx && bus) {
+    const t = ctx.currentTime
+    bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(Math.max(bus.gain.value, 0.0001), t); bus.gain.exponentialRampToValueAtTime(0.0001, t + 0.25)
+    try { hiss.stop(t + 0.3) } catch { /* already stopped */ }
+    setTimeout(() => bus.disconnect(), 400)
+  }
+  Object.assign(tape, { playing: false, bus: null, hiss: null, timer: null })
+  emitTape()
+}
+
+export function useTape() {
+  const playing = useSyncExternalStore(
+    (cb) => { tape.listeners.add(cb); return () => tape.listeners.delete(cb) },
+    () => tape.playing,
+    () => false,
+  )
+  const toggle = useCallback(() => (tape.playing ? stopTape() : startTape()), [])
+  return { playing, toggle }
 }
 
 /** Browsers only allow audio after a gesture: unlock on the first one. */
@@ -181,6 +279,7 @@ export function useRetroAudio() {
     enabled = next
     try { localStorage.setItem(STORAGE_KEY, next ? 'on' : 'off') } catch { /* private mode */ }
     if (next && ensureContext()) SYNTH.click()
+    if (!next) stopTape() // SFX OFF silences the cassette too
     setOn(next)
   }, [on])
 

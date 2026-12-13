@@ -1,0 +1,121 @@
+/* ---------- shared ---------- */
+.egg-backdrop {
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  background: rgba(6, 4, 3, .78); /* plain dim, no backdrop blur */
+  animation: egg-fade 160ms ease-out both;
+}
+@keyframes egg-fade { from { opacity: 0 } }
+.egg-btn {
+  font-family: var(--font-pixel); font-size: 10px; letter-spacing: .04em; line-height: 1;
+  color: var(--color-ink); background: #1d1a17; border: 2px solid #4a423a; border-radius: 4px;
+  padding: 10px 12px 8px; cursor: pointer; box-shadow: 0 3px 0 #0b0908;
+}
+.egg-btn:hover { border-color: var(--color-phosphor); color: #fff; }
+.egg-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #0b0908; }
+.egg-btn:focus-visible { outline: 2px solid var(--color-phosphor); outline-offset: 3px; }
+.egg-btn-gold { color: #1a1204; background: #ffc94a; border-color: #ffe08a; box-shadow: 0 3px 0 #8a5d0a; }
+.egg-btn-gold:hover { color: #000; border-color: #fff3c4; background: #ffd466; }
+
+/* ---------- Konami: "ACHIEVEMENT UNLOCKED: SHOT CALLER" ---------- */
+.egg-ach-backdrop { place-items: start center; padding-top: max(14vh, 24px); background: rgba(4, 10, 7, .62); }
+.egg-ach {
+  position: relative; display: flex; gap: 18px; align-items: center;
+  width: min(560px, 100%); padding: 18px 20px 18px 18px;
+  color: var(--color-ink);
+  background:
+    repeating-linear-gradient(180deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px), /* scanlines */
+    radial-gradient(ellipse 80% 120% at 20% 0%, rgba(46,229,157,.22), transparent 70%),
+    linear-gradient(180deg, #0c1f17, #07130d);
+  border: 3px solid #ffc94a; border-radius: 6px;
+  box-shadow: 0 0 0 3px #3a2a06, 0 0 0 6px #2ee59d, 0 0 26px rgba(46,229,157,.45), 0 0 46px rgba(255,201,74,.25), 0 14px 0 rgba(0,0,0,.35);
+  animation: egg-pop 360ms steps(6, jump-end) both;
+}
+@keyframes egg-pop { from { transform: translateY(-18px) scale(.94); opacity: 0 } }
+.egg-ach-trophy { flex: none; width: 76px; height: 76px; image-rendering: pixelated; filter: drop-shadow(0 0 6px rgba(255,201,74,.5)); animation: egg-bob 1.6s steps(2, jump-none) infinite alternate; }
+@keyframes egg-bob { to { transform: translateY(-3px) } }
+.egg-ach-copy { min-width: 0; display: grid; gap: 7px; }
+.egg-ach-copy p, .egg-ach-copy h2 { margin: 0; }
+.egg-ach-kicker { font-family: var(--font-pixel); font-size: 9px; letter-spacing: .08em; color: #2ee59d; text-shadow: 0 0 8px rgba(46,229,157,.6); }
+.egg-ach-title { font-family: var(--font-pixel); font-weight: 400; font-size: clamp(18px, 4vw, 24px); line-height: 1.15; color: #ffc94a; text-shadow: 2px 2px 0 #5a3c06, 0 0 12px rgba(255,201,74,.45); }
+.egg-ach-desc { font-family: var(--font-screen); font-size: 22px; line-height: 1.05; color: #f4ead8; }
+.egg-ach-rank { font-family: var(--font-pixel); font-size: 8px; letter-spacing: .06em; color: rgba(244,234,216,.6); }
+.egg-ach-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+@media (max-width: 479px) {
+  .egg-ach { flex-direction: column; align-items: flex-start; }
+  .egg-ach-trophy { width: 56px; height: 56px; }
+}
+
+/* ---------- Gurugram postcard, flipped ---------- */
+.egg-pc { display: grid; gap: 14px; justify-items: center; width: min(760px, 92vw, calc((100svh - 120px) * 720 / 509)); }
+.egg-pc-card {
+  display: block; width: 100%; aspect-ratio: 720 / 509; padding: 0; border: 0; background: none; cursor: pointer;
+  perspective: 1600px; -webkit-tap-highlight-color: transparent;
+}
+.egg-pc-card:focus-visible { outline: 2px solid var(--color-phosphor); outline-offset: 6px; border-radius: 8px; }
+.egg-pc-inner {
+  position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d;
+  transition: transform 760ms cubic-bezier(.3, .9, .3, 1.05);
+}
+.egg-pc-card.is-flipped .egg-pc-inner { transform: rotateY(180deg); }
+.egg-pc-face {
+  position: absolute; inset: 0; display: block; overflow: hidden; border-radius: 8px;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  box-shadow: 0 2px 0 rgba(0,0,0,.25), 0 24px 40px rgba(0,0,0,.55);
+}
+.egg-pc-front { background: #e8dcc2; }
+.egg-pc-front img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.egg-pc-back {
+  transform: rotateY(180deg);
+  display: grid; grid-template-columns: 1fr 2px 1fr; grid-template-rows: auto 1fr; column-gap: 4%; padding: 4.5% 5%;
+  container-type: inline-size; text-align: left; color: #2a2118;
+  background:
+    var(--grain) 0 0 / 220px 220px,
+    radial-gradient(ellipse 120% 90% at 90% 110%, rgba(150,110,60,.18), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 6% 4%, rgba(160,120,70,.16), transparent 70%),
+    linear-gradient(170deg, #f6ecd4, #ecdcba);
+  background-blend-mode: multiply, normal, normal, normal;
+}
+.egg-pc-head { grid-column: 1 / -1; font-family: var(--font-label); font-weight: 700; font-size: 3.1cqw; letter-spacing: .5em; color: #8a6a44; text-align: center; margin-bottom: 3cqw; }
+.egg-pc-note {
+  display: grid; align-content: center; gap: 1.6cqw; transform: rotate(-2.5deg);
+  font-family: "Caveat", "Segoe Print", "Bradley Hand", cursive; font-weight: 600; font-size: 5.6cqw; line-height: 1.05; color: #22386a;
+}
+.egg-pc-sign { justify-self: end; margin-top: 2cqw; font-size: 6.2cqw; }
+.egg-pc-divider { background: linear-gradient(180deg, transparent, rgba(110,80,50,.45) 12%, rgba(110,80,50,.45) 88%, transparent); }
+.egg-pc-right { position: relative; display: grid; grid-template-rows: auto 1fr; }
+.egg-pc-addr { align-self: end; display: grid; gap: 2.4cqw; padding-bottom: 2cqw; font-family: "Caveat", cursive; font-weight: 600; font-size: 4cqw; color: #22386a; }
+.egg-pc-addr span { border-bottom: 1.5px solid rgba(110,80,50,.4); padding: 0 0 .6cqw 1cqw; }
+
+/* stamp: perforated edge from a radial-gradient mask */
+.egg-stamp {
+  position: relative; justify-self: end; display: block; width: 19cqw; aspect-ratio: .82; padding: 1.3cqw; transform: rotate(3deg);
+  /* perforations: a ring of holes around the edge; the inner panel covers the middle */
+  background: radial-gradient(circle, transparent .62cqw, #fdf6e6 .68cqw) -1.05cqw -1.05cqw / 2.1cqw 2.1cqw;
+  filter: drop-shadow(0 .3cqw .25cqw rgba(60,40,20,.35));
+}
+.egg-stamp-inner {
+  display: grid; grid-template-rows: auto 1fr auto; justify-items: center; height: 100%; padding: 1cqw;
+  background: linear-gradient(180deg, #ff7a2f, #e2551d 55%, #b8361a); color: #fff8e6;
+  border: .35cqw solid #fff8e6; outline: .25cqw solid #b8361a;
+}
+.egg-stamp-country { font-family: var(--font-pixel); font-size: 1.9cqw; letter-spacing: .06em; }
+.egg-stamp-art { width: 86%; align-self: center; image-rendering: pixelated; filter: drop-shadow(0 .2cqw 0 rgba(90,20,0,.45)); }
+.egg-stamp-year { font-family: var(--font-pixel); font-size: 1.2cqw; letter-spacing: .02em; white-space: nowrap; }
+.egg-stamp-value { position: absolute; left: 2.4cqw; top: 6.6cqw; font-family: var(--font-label); font-weight: 700; font-size: 2cqw; color: #fff8e6; }
+
+.egg-postmark {
+  position: absolute; right: 15.5cqw; top: 8.5cqw; width: 15cqw; transform: rotate(-14deg); overflow: visible; pointer-events: none;
+  fill: none; stroke: rgba(40,35,70,.55); stroke-width: 2.2; mix-blend-mode: multiply;
+}
+.egg-postmark text { fill: rgba(40,35,70,.6); stroke: none; font-family: var(--font-label); font-weight: 700; font-size: 10.5px; letter-spacing: 1.5px; }
+.egg-postmark .egg-pm-mid { font-family: var(--font-pixel); font-size: 11px; letter-spacing: 1px; }
+.egg-postmark .egg-pm-small { font-size: 8px; letter-spacing: 1px; }
+
+.egg-pc-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; font-size: 12px; letter-spacing: .04em; color: rgba(244,234,216,.7); }
+
+/* ---------- reduced motion: no flips, pops or bobbing ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .egg-backdrop, .egg-ach, .egg-ach-trophy { animation: none; }
+  .egg-pc-inner { transition: none; }
+}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import CrtTv from './components/CrtTv/CrtTv.jsx'
-import { BootScreen, InsertScreen, MenuScreen, NoSignalScreen, SlideScreen, TitleScreen } from './components/CrtTv/Screens.jsx'
+import { BootScreen, FlashScreen, GlitchScreen, InsertScreen, MenuScreen, NoSignalScreen, SlideScreen, TitleScreen } from './components/CrtTv/Screens.jsx'
+import { AchievementBanner, PostcardModal } from './components/Eggs/Eggs.jsx'
 import { DeskCassette, DeskFigurine, TvSticker, WallProps } from './components/Props/Props.jsx'
 import NesConsole from './components/NesConsole/NesConsole.jsx'
 import Controller from './components/Controller/Controller.jsx'
@@ -10,10 +11,15 @@ import DeckViewer from './components/DeckViewer/DeckViewer.jsx'
 import { cartridges, profile } from './data/projects.js'
 import { linkProps } from './utils/links.js'
 import { useSecretBase } from './hooks/useSecretBase.js'
-import { useRetroAudio } from './hooks/useRetroAudio.js'
+import { useRetroAudio, useTape } from './hooks/useRetroAudio.js'
+import { konamiStep } from './hooks/konami.js'
 import './App.css'
 
 const KEYMAP = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Enter: 'a', Escape: 'b' }
+// Letter keys only feed the Konami code (and light up the pad); they never drive the game.
+const LETTERS = { a: 'a', b: 'b', A: 'a', B: 'b' }
+const LAMP_KEY = 'secret-base:lamp'
+const readLamp = () => { try { return localStorage.getItem(LAMP_KEY) === '2am' } catch { return false } }
 const WIDE = '(min-width: 1200px)'
 const warmCovers = []
 const BIOS_INDEX = cartridges.findIndex((c) => c.code === 'BIOS')
@@ -37,6 +43,8 @@ function useStateSfx(state, play) {
     if (p.lidOpen !== state.lidOpen) play('lid')
     if (p.cartAnim !== state.cartAnim && (state.cartAnim === 'seated' || state.cartAnim === 'out')) play('snap')
     if (p.phase !== state.phase && state.phase === 'booting') play('boot')
+    if (p.phase !== state.phase && state.phase === 'glitch') play('glitch')
+    if (p.phase === 'glitch' && state.phase === 'flash') play('whoosh')
   }, [state, play])
 }
 
@@ -47,6 +55,30 @@ export default function App() {
   const [held, setHeld] = useState(() => new Set())
   const sfx = audio.play
   useStateSfx(state, sfx)
+  const tape = useTape()
+
+  // Easter eggs: Konami "Shot Caller" mode, flippable postcard, 2AM lighting.
+  const [shotCaller, setShotCaller] = useState(false)
+  const [achOpen, setAchOpen] = useState(false)
+  const [postcardOpen, setPostcardOpen] = useState(false)
+  const [night, setNight] = useState(readLamp)
+  const konami = useRef([])
+  const modalOpen = achOpen || postcardOpen
+  /** Feeds one press into the Konami tracker; returns true when that press should skip its game action. */
+  const trackKonami = useCallback((token) => {
+    const r = konamiStep(konami.current, token)
+    konami.current = r.history
+    if (r.done) { setShotCaller(true); setAchOpen(true); sfx('fanfare') }
+    return r.suppress
+  }, [sfx])
+  const toggleNight = () => {
+    sfx('click')
+    setNight((n) => { try { localStorage.setItem(LAMP_KEY, n ? 'lamp' : '2am') } catch { /* private mode */ } return !n })
+  }
+  const closeAch = useCallback(() => setAchOpen(false), [])
+  const closePostcard = useCallback(() => setPostcardOpen(false), [])
+  const flipPostcard = () => { sfx('click'); setPostcardOpen(true) }
+  const toggleTape = () => { sfx('click'); tape.toggle() }
 
   const cart = state.cart != null ? cartridges[state.cart] : null
   const busy = state.phase === 'inserting' || state.phase === 'ejecting'
@@ -91,7 +123,12 @@ export default function App() {
     if ((btn === 'a' || btn === 'start') && deckAt != null) openZoom()
     else press(btn)
   }
-  const pressWithClick = (btn) => { audio.play('click'); pressBtn(btn) }
+  const pressWithClick = (btn) => {
+    audio.play('click')
+    if (modalOpen) { if (btn === 'b') { setAchOpen(false); setPostcardOpen(false) } return }
+    if (trackKonami(btn)) return // the B and A that finish the Konami code don't eject / boot
+    pressBtn(btn)
+  }
 
   // Warm the CRT title screens (and the BIOS avatar) as soon as the page mounts, so any cartridge boots straight into its
   // cover even on mobile data. Low priority so the props and fonts still win; decode() means the
@@ -138,21 +175,31 @@ export default function App() {
   // Keyboard: arrows / Enter / Esc, mirrored visually on the controller.
   useEffect(() => {
     const down = (e) => {
+      if (modalOpen || e.metaKey || e.ctrlKey || e.altKey) return // open dialogs own the keyboard
+      const letter = LETTERS[e.key]
+      if (letter) {
+        if (!e.repeat) { sfx('click'); trackKonami(letter) }
+        setHeld((h) => new Set(h).add(letter))
+        return
+      }
       const btn = KEYMAP[e.key]
       if (!btn) return
       if (e.key === 'Enter' && e.target.closest?.('button, a')) return // focused control handles its own Enter
       e.preventDefault()
-      if (!e.repeat) { sfx('click'); if (btn === 'a' && deckAt != null) setZoomAt(deckAt); else press(btn) }
+      if (!e.repeat) {
+        sfx('click')
+        if (!trackKonami(btn)) { if (btn === 'a' && deckAt != null) setZoomAt(deckAt); else press(btn) }
+      }
       setHeld((h) => new Set(h).add(btn))
     }
     const up = (e) => {
-      const btn = KEYMAP[e.key]
+      const btn = KEYMAP[e.key] || LETTERS[e.key]
       if (btn) setHeld((h) => { const n = new Set(h); n.delete(btn); return n })
     }
     window.addEventListener('keydown', down)
     window.addEventListener('keyup', up)
     return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up) }
-  }, [press, sfx, deckAt])
+  }, [press, sfx, deckAt, modalOpen, trackKonami])
 
   // What the CRT shows.
   let screen = null
@@ -161,12 +208,14 @@ export default function App() {
     else if (state.phase === 'inserting') screen = <InsertScreen cartridge={cartridges[state.held ?? state.cart]} />
     else if (state.phase === 'ejecting') screen = <InsertScreen />
     else if (state.phase === 'booting' && cart) screen = <BootScreen cartridge={cart} />
+    else if (state.phase === 'glitch' && cart) screen = <GlitchScreen cartridge={cart} onBlow={() => dispatch({ type: 'blow' })} />
+    else if (state.phase === 'flash') screen = <FlashScreen />
     else if (state.phase === 'title' && cart) screen = <TitleScreen cartridge={cart} onStart={() => { sfx('click'); dispatch({ type: 'pressA' }) }} />
     else if (state.phase === 'playing' && cart) screen = <SlideScreen cartridge={cart} slide={state.slide} onZoom={openZoom} />
     else screen = <MenuScreen cartridges={cartridges} stats={profile.stats} focus={state.focus} onPick={(i) => dispatch({ type: 'insert', index: i })} />
   }
 
-  const showCart = cart && ['booting', 'title', 'playing'].includes(state.phase)
+  const showCart = cart && ['booting', 'title', 'playing', 'glitch', 'flash'].includes(state.phase)
   // Cover art carries its own arcade HUD, so the TV's OSD steps aside on the title screen.
   const osd = state.phase === 'title' ? {} : {
     topLeft: 'AV-1 · VEDANT MAZUMDAR',
@@ -190,13 +239,18 @@ export default function App() {
   )
 
   return (
-    <div className="room">
+    <div className={`room ${night ? 'is-2am' : ''} ${shotCaller ? 'is-shotcaller' : ''}`}>
       <a className="skip-link" href="#contact">Skip the game → contact</a>
 
       <header className="topbar">
         <h1 className="topbar-name">{profile.name.toUpperCase()}</h1>
+        {shotCaller && <span className="topbar-badge" title="Konami code: Shot Caller unlocked">SHOT CALLER</span>}
         <p className="topbar-line">{profile.tagline}</p>
         <a className="topbar-skip" href="#contact" onClick={goToContact}>CONTACT / SKIP <span aria-hidden="true">↓</span></a>
+        <button type="button" className={`lamp-toggle ${night ? 'is-night' : ''}`} onClick={toggleNight} aria-pressed={night}
+          aria-label={night ? 'Lighting: 2AM ranked-grind mode. Switch the desk lamp back on' : 'Lighting: desk lamp. Switch to 2AM mode'}>
+          <span className="lamp-icon" aria-hidden="true" />{night ? '2AM' : 'LAMP'}
+        </button>
         <button type="button" className={`sfx-toggle ${audio.enabled ? 'is-on' : ''}`} onClick={audio.toggle} aria-pressed={audio.enabled}>
           <span className="sfx-led" aria-hidden="true" />SFX {audio.enabled ? 'ON' : 'OFF'}
         </button>
@@ -205,10 +259,10 @@ export default function App() {
       {/* Screen light spills onto the wall and desk in the colour of what's on the tube. */}
       <main
         className={`scene ${state.tv === 'on' ? 'is-lit' : ''}`}
-        style={{ '--screen-glow': !state.power ? '#3d55ff' : showCart ? cart.color : 'var(--color-phosphor)' }}
+        style={{ '--screen-glow': achOpen ? '#2ee59d' : !state.power ? (shotCaller ? '#2ee59d' : '#3d55ff') : showCart ? cart.color : shotCaller ? '#2ee59d' : 'var(--color-phosphor)' }}
       >
         <div className="scene-top">
-          <div className="scene-side scene-left">{wide && <WallProps />}</div>
+          <div className="scene-side scene-left">{wide && <WallProps onFlip={flipPostcard} />}</div>
           <div className="tv-slot">
             <div className="tv-wall-glow" aria-hidden="true" />
             <div className={`tv-glow ${state.tv === 'on' ? 'is-on' : ''}`} aria-hidden="true" />
@@ -230,7 +284,7 @@ export default function App() {
         </div>
 
         <section className="desk" aria-label="Desk">
-          {wide && <DeskCassette />}
+          {wide && <DeskCassette playing={tape.playing} muted={!audio.enabled} onToggle={toggleTape} />}
           <div className="desk-glow" aria-hidden="true" />
           {!wide && (
             <div className="desk-rack">
@@ -263,6 +317,13 @@ export default function App() {
         </section>
       </main>
 
+      {achOpen && (
+        <AchievementBanner
+          onClose={closeAch}
+          onContact={() => { setAchOpen(false); setTimeout(() => goToContact({ preventDefault() {} }), 0) }}
+        />
+      )}
+      {postcardOpen && <PostcardModal onClose={closePostcard} />}
       {zoomed && (
         <DeckViewer cartridge={cart} page={cart.slides[state.slide]} pos={state.slide + 1} total={cart.slides.length} onNav={navZoom} onClose={closeZoom} />
       )}
