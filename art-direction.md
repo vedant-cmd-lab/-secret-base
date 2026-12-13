@@ -275,7 +275,7 @@ loading. To add a recording, put it in `public/assets/sfx/` and map it in `FILES
   → filtered-noise whoosh → white flash → boot straight to slide 1.
 - All of it respects `prefers-reduced-motion` (no reel spin, flip, pop, glitch jitter) and uses no large blur.
 
-## V2: aim lab, hidden channels, ASK.SH, rain
+## V2: aim lab, hidden channels, ASK.SH
 
 - **PLAY-01 · IGL AIM LAB** (9th cartridge, completes the 3×3 shelf): boots a 15-second aim & reaction benchmark on the CRT.
   One pixel target at a time; a target left alone for 1.4 s moves. Hits play `button-click.mp3`; misses lower accuracy.
@@ -290,5 +290,3 @@ loading. To add a recording, put it in `public/assets/sfx/` and map it in `FILES
 - **ASK.SH**: `> ASK VEDANT` on the menu footer and the BIOS slides opens a green-phosphor terminal on the tube. Five quick
   chips plus free text, keyword-matched against `src/data/ask.js` (answers use only facts already on the site). Typewriter
   reveal (click to skip; instant under reduced motion). Esc / EXIT / controller B closes it; the cartridge stays in.
-- **RAIN**: top-bar switch next to LAMP and SFX. Synthesized rain on its own quiet bus (pink-noise sheet with slow gusts,
-  brown-noise rumble, panned droplets, the odd plink on glass). SFX OFF mutes it but remembers the switch.

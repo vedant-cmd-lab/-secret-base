@@ -14,7 +14,7 @@ import DeckViewer from './components/DeckViewer/DeckViewer.jsx'
 import { broadcast, cartridges, channels as CHANNEL_LIST, profile } from './data/projects.js'
 import { linkProps } from './utils/links.js'
 import { useSecretBase } from './hooks/useSecretBase.js'
-import { useRain, useRetroAudio, useTape } from './hooks/useRetroAudio.js'
+import { useRetroAudio, useTape } from './hooks/useRetroAudio.js'
 import { konamiStep } from './hooks/konami.js'
 import './App.css'
 
@@ -60,8 +60,6 @@ export default function App() {
   const sfx = audio.play
   useStateSfx(state, sfx)
   const tape = useTape()
-  const rain = useRain()
-  const toggleRain = () => { sfx('click'); rain.toggle() }
 
   // Easter eggs: Konami "Shot Caller" mode, flippable postcard, 2AM lighting.
   const [shotCaller, setShotCaller] = useState(false)
@@ -276,11 +274,6 @@ export default function App() {
         <button type="button" className={`lamp-toggle ${night ? 'is-night' : ''}`} onClick={toggleNight} aria-pressed={night}
           aria-label={night ? 'Lighting: 2AM ranked-grind mode. Switch the desk lamp back on' : 'Lighting: desk lamp. Switch to 2AM mode'}>
           <span className="lamp-icon" aria-hidden="true" />{night ? '2AM' : 'LAMP'}
-        </button>
-        <button type="button" className={`rain-toggle ${rain.on ? 'is-on' : ''} ${rain.on && !audio.enabled ? 'is-muted' : ''}`} onClick={toggleRain} aria-pressed={rain.on}
-          aria-label={rain.on ? (audio.enabled ? 'Rain ambience on. Turn it off' : 'Rain ambience on, muted while SFX is off') : 'Rain ambience off. Turn it on'}
-          title={rain.on && !audio.enabled ? 'Muted while SFX is off' : undefined}>
-          <span className="rain-icon" aria-hidden="true" />RAIN
         </button>
         <button type="button" className={`sfx-toggle ${audio.enabled ? 'is-on' : ''}`} onClick={audio.toggle} aria-pressed={audio.enabled}>
           <span className="sfx-led" aria-hidden="true" />SFX {audio.enabled ? 'ON' : 'OFF'}

@@ -213,37 +213,20 @@
 .lamp-icon { width: 8px; height: 8px; border-radius: 50%; background: var(--color-lamp-warm); box-shadow: 0 0 6px var(--color-lamp-warm); }
 .lamp-toggle.is-night .lamp-icon { background: transparent; box-shadow: inset 3px -2px 0 0 #b9c6ff; } /* crescent moon */
 .topbar-skip + .lamp-toggle { margin-left: 0; }
-.lamp-toggle, .sfx-toggle, .rain-toggle { flex: none; white-space: nowrap; }
-.lamp-toggle + .sfx-toggle, .rain-toggle + .sfx-toggle { margin-left: 0; }
+.lamp-toggle, .sfx-toggle { flex: none; white-space: nowrap; }
+.lamp-toggle + .sfx-toggle { margin-left: 0; }
 
-/* ---------- RAIN: rain-on-the-window ambience ---------- */
-.rain-toggle {
-  display: inline-flex; align-items: center; gap: .5rem; cursor: pointer;
-  font-family: var(--font-pixel); font-size: 9px; letter-spacing: .06em; color: #cfc6b4;
-  padding: .55rem .8rem; border: 0; border-radius: 4px;
-  background: linear-gradient(180deg, #3a3633, #282523);
-  box-shadow: 0 3px 0 #120f0d, inset 0 1px 0 rgba(255,255,255,.1);
-  transition: transform 80ms ease-out, box-shadow 80ms;
-}
-.rain-toggle:active { transform: translateY(2px); box-shadow: 0 1px 0 #120f0d; }
-.rain-toggle:focus-visible { outline: 2px solid var(--color-phosphor); outline-offset: 2px; }
-.rain-icon { width: 7px; height: 7px; margin-top: -2px; border-radius: 0 50% 50% 50%; transform: rotate(45deg); background: #3b4650; }
-.rain-toggle.is-on .rain-icon { background: #7fd4ff; box-shadow: 0 0 6px #7fd4ff; }
-.rain-toggle.is-on { color: #dff3ff; }
-.rain-toggle.is-muted .rain-icon { background: transparent; box-shadow: inset 0 0 0 1.5px #7fd4ff; }
-.rain-toggle.is-muted { color: #cfc6b4; }
-
-/* Phones: name, tagline, then one row of controls (CONTACT ↓ · LAMP · RAIN · SFX). */
+/* Phones: name, tagline, then one row of controls (CONTACT ↓ · LAMP · SFX). */
 @media (max-width: 639px) {
   .topbar { column-gap: .45rem; align-items: center; }
   .topbar-line { flex-basis: 100%; }
   .topbar-skip { margin-left: 0; margin-right: auto; }
   .skip-long { display: none; }
-  .lamp-toggle, .rain-toggle, .sfx-toggle { padding: .5rem .55rem; gap: .4rem; }
+  .lamp-toggle, .sfx-toggle { padding: .5rem .55rem; gap: .4rem; }
 }
 @media (max-width: 379px) {
   .topbar { column-gap: .3rem; }
-  .lamp-toggle, .rain-toggle, .sfx-toggle { font-size: 8px; padding: .45rem .42rem; gap: .3rem; }
+  .lamp-toggle, .sfx-toggle { font-size: 8px; padding: .45rem .42rem; gap: .3rem; }
   .topbar-skip { font-size: 8px; }
 }
 

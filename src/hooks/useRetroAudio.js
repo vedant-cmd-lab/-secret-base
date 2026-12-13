@@ -308,120 +308,6 @@ export function stopTape() {
   emitTape()
 }
 
-/* ---------- RAIN: cozy rain-on-the-window ambience ----------
- * Fully synthesized: a pink-noise "sheet" of rain (band-limited, slowly gusting), a brown-noise rumble
- * underneath, and scheduled droplets (tiny band-passed noise ticks, panned) with the odd plink on glass.
- * It runs on its own quiet bus straight to the output, so it layers under the cassette and the foley.
- * The RAIN switch is remembered while SFX is off: muting stops the sound, SFX ON brings it back.
- */
-const RAIN_GAIN = 0.11
-const rain = { wanted: false, playing: false, bus: null, nodes: [], timer: null, next: 0, pink: null, brown: null, listeners: new Set() }
-const emitRain = () => rain.listeners.forEach((fn) => fn())
-
-function rainBuffers() {
-  if (rain.pink) return
-  const len = ctx.sampleRate * 6
-  rain.pink = ctx.createBuffer(1, len, ctx.sampleRate)
-  rain.brown = ctx.createBuffer(1, len, ctx.sampleRate)
-  const p = rain.pink.getChannelData(0), br = rain.brown.getChannelData(0)
-  let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, last = 0
-  for (let i = 0; i < len; i++) { // Paul Kellet's pink filter + leaky-integrated brown
-    const w = Math.random() * 2 - 1
-    b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759; b2 = 0.969 * b2 + w * 0.153852
-    b3 = 0.8665 * b3 + w * 0.3104856; b4 = 0.55 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.016898
-    p[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11; b6 = w * 0.115926
-    last = (last + 0.02 * w) / 1.02; br[i] = last * 3.5
-  }
-  // crossfade the loop seam so the bed never clicks
-  const f = Math.floor(ctx.sampleRate * 0.05)
-  for (const d of [p, br]) for (let i = 0; i < f; i++) { const k = i / f; d[i] = d[i] * k + d[len - f + i] * (1 - k) }
-}
-
-function loopSource(buf, offset = 0) {
-  const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.loopEnd = buf.duration - 0.05
-  s.start(ctx.currentTime, offset)
-  return s
-}
-
-function scheduleRain() {
-  const ahead = ctx.currentTime + 0.3
-  while (rain.next < ahead) {
-    const t = rain.next
-    // droplet tick
-    const src = ctx.createBufferSource(); src.buffer = rain.pink
-    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2200 + Math.random() * 5200; f.Q.value = 3 + Math.random() * 6
-    const g = ctx.createGain(); const peak = 0.12 + Math.random() * 0.4; const dur = 0.008 + Math.random() * 0.03
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
-    let out = g
-    if (ctx.createStereoPanner) { const pan = ctx.createStereoPanner(); pan.pan.value = Math.random() * 1.6 - 0.8; g.connect(pan); out = pan }
-    src.connect(f).connect(g); out.connect(rain.bus)
-    src.start(t, Math.random() * 5); src.stop(t + dur + 0.02)
-    // now and then a fat drop plinks on the glass
-    if (Math.random() < 0.05) {
-      const o = ctx.createOscillator(); const og = ctx.createGain()
-      o.type = 'sine'; o.frequency.setValueAtTime(2300 + Math.random() * 2200, t); o.frequency.exponentialRampToValueAtTime(1500, t + 0.05)
-      og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(0.05 + Math.random() * 0.05, t + 0.002); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.06)
-      o.connect(og).connect(rain.bus); o.start(t); o.stop(t + 0.08)
-    }
-    rain.next += 0.02 + Math.random() * 0.07
-  }
-}
-
-function startRainAudio() {
-  if (rain.playing || !rain.wanted || !enabled || !ensureContext()) return
-  rainBuffers()
-  const t = ctx.currentTime
-  const bus = ctx.createGain(); bus.gain.setValueAtTime(0.0001, t); bus.gain.exponentialRampToValueAtTime(RAIN_GAIN, t + 1.6)
-  bus.connect(ctx.destination)
-  rain.bus = bus
-  // the sheet: pink noise, band-limited, with a slow gust LFO on its level
-  const sheet = loopSource(rain.pink, Math.random() * 5)
-  const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 420
-  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6200
-  const sg = ctx.createGain(); sg.gain.value = 0.9
-  const lfo = ctx.createOscillator(); lfo.frequency.value = 0.07
-  const depth = ctx.createGain(); depth.gain.value = 0.22
-  lfo.connect(depth).connect(sg.gain); lfo.start(t)
-  sheet.connect(hp).connect(lp).connect(sg).connect(bus)
-  // the rumble: brown noise, low-passed
-  const rumble = loopSource(rain.brown, Math.random() * 5)
-  const rl = ctx.createBiquadFilter(); rl.type = 'lowpass'; rl.frequency.value = 280
-  const rg = ctx.createGain(); rg.gain.value = 0.55
-  rumble.connect(rl).connect(rg).connect(bus)
-  rain.nodes = [sheet, rumble, lfo]
-  rain.next = t + 0.05
-  rain.playing = true
-  scheduleRain()
-  rain.timer = setInterval(scheduleRain, 100)
-  emitRain()
-}
-
-function stopRainAudio() {
-  if (!rain.playing) return
-  clearInterval(rain.timer)
-  const { bus, nodes } = rain
-  const t = ctx.currentTime
-  bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(Math.max(bus.gain.value, 0.0001), t); bus.gain.exponentialRampToValueAtTime(0.0001, t + 0.5)
-  nodes.forEach((n) => { try { n.stop(t + 0.55) } catch { /* already stopped */ } })
-  setTimeout(() => bus.disconnect(), 700)
-  Object.assign(rain, { playing: false, bus: null, nodes: [], timer: null })
-  emitRain()
-}
-
-export function toggleRain() {
-  rain.wanted = !rain.wanted
-  if (rain.wanted) startRainAudio()
-  else stopRainAudio()
-  emitRain()
-}
-
-export function useRain() {
-  const sub = (cb) => { rain.listeners.add(cb); return () => rain.listeners.delete(cb) }
-  const on = useSyncExternalStore(sub, () => rain.wanted, () => false)
-  const playing = useSyncExternalStore(sub, () => rain.playing, () => false)
-  return { on, playing, toggle: toggleRain }
-}
-
 export function useTape() {
   const playing = useSyncExternalStore(
     (cb) => { tape.listeners.add(cb); return () => tape.listeners.delete(cb) },
@@ -465,8 +351,7 @@ export function useRetroAudio() {
     enabled = next
     try { localStorage.setItem(STORAGE_KEY, next ? 'on' : 'off') } catch { /* private mode */ }
     if (next && ensureContext()) SYNTH.click()
-    if (!next) { stopTape(); stopRainAudio() } // SFX OFF silences the cassette and the rain
-    else startRainAudio() // the RAIN switch was remembered: bring it back
+    if (!next) stopTape() // SFX OFF silences the cassette too
     setOn(next)
   }, [on])
 

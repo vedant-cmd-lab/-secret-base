@@ -1,18 +1,17 @@
-// Secret Base V2: PLAY-01 IGL AIM LAB + HI-SCORE board, hidden TV channels, ASK.SH terminal, RAIN ambience.
+// Secret Base V2: PLAY-01 IGL AIM LAB + HI-SCORE board, hidden TV channels, ASK.SH terminal.
 const { chromium, devices } = require('playwright');
 const assert = require('assert');
 const BASE_URL = process.env.BASE_URL || 'http://localhost:4173';
 const OUT = require('path').join(__dirname, 'output') + '/';
 require('fs').mkdirSync(OUT, { recursive: true });
 const AUDIO_SPY = () => {
-  window.__a = { osc: 0, clicks: 0, rain: 0 };
+  window.__a = { osc: 0, clicks: 0 };
   const P = (window.AudioContext || window.webkitAudioContext).prototype;
   const co = P.createOscillator; P.createOscillator = function () { window.__a.osc++; return co.apply(this, arguments) };
   const st = AudioBufferSourceNode.prototype.start;
   AudioBufferSourceNode.prototype.start = function () {
     if (this.buffer) {
       if (this.buffer.length < 5000) window.__a.clicks++; // button-click.mp3
-      if (Math.abs(this.buffer.duration - 6) < 0.05) window.__a.rain++; // rain bed loops + droplets (6 s noise buffers)
     }
     return st.apply(this, arguments);
   };
@@ -44,8 +43,8 @@ const TICKER = ['One8', 'Pepperfry', 'Valorant Tournament', 'Ascendant 3'.toUppe
   assert.match(last, /^Insert IGL AIM LAB \(PLAY-01\)/);
   ok('shelf: PLAY-01 · IGL AIM LAB completes the 3×3 grid');
 
-  // top bar: LAMP · RAIN · SFX in order; short tagline never truncates on laptops/desktops
-  assert.deepEqual(await p.$$eval('.topbar button', bs => bs.map(x => x.className.split(' ')[0])), ['lamp-toggle', 'rain-toggle', 'sfx-toggle']);
+  // top bar: LAMP · SFX in order; short tagline never truncates on laptops/desktops
+  assert.deepEqual(await p.$$eval('.topbar button', bs => bs.map(x => x.className.split(' ')[0])), ['lamp-toggle', 'sfx-toggle']);
   assert.equal(await p.locator('.topbar-line').innerText(), "Gaming, esports & sports · Founder’s Office & Marketing".replace('’', "'"));
   for (const w of [1280, 1366, 1440, 1536, 1920]) {
     await p.setViewportSize({ width: w, height: 900 }); await p.waitForTimeout(80);
@@ -53,7 +52,7 @@ const TICKER = ['One8', 'Pepperfry', 'Valorant Tournament', 'Ascendant 3'.toUppe
     assert.ok(!t.clip && t.h < 70, `${w}px tagline fits on one line: ` + JSON.stringify(t));
   }
   await p.setViewportSize({ width: 1440, height: 900 });
-  ok('top bar: LAMP · RAIN · SFX, tagline fits untruncated at 1280–1920px');
+  ok('top bar: LAMP · SFX, tagline fits untruncated at 1280–1920px');
 
   // ---- hidden TV channels ----
   await p.click('button[aria-label="Turn TV on"]'); await p.waitForTimeout(700);
@@ -183,25 +182,6 @@ const TICKER = ['One8', 'Pepperfry', 'Valorant Tournament', 'Ascendant 3'.toUppe
   assert.match((await p.locator('.aim-board').innerText()).replace(/\s+/g, ' '), /4 BBX 10 91%/, 'board persists across reloads');
   ok('aim lab: PLAY AGAIN restarts, eject mid-round is clean, board persists across reloads');
 
-  // ---- RAIN ----
-  const r0 = (await audio(p)).rain;
-  await p.click('.rain-toggle'); await p.waitForTimeout(600);
-  assert.equal(await p.locator('.rain-toggle[aria-pressed="true"].is-on').count(), 1);
-  const r1 = (await audio(p)).rain; assert.ok(r1 - r0 >= 5, 'rain bed + droplets start: ' + (r1 - r0));
-  await p.waitForTimeout(500); const r2 = (await audio(p)).rain; assert.ok(r2 > r1, 'droplets keep falling');
-  await p.click('.prop-cassette'); await p.waitForSelector('.prop-cassette[data-source="track"]', { timeout: 5000 });
-  ok('RAIN: synthesized rain starts (bed + droplets) and layers with the cassette');
-  await p.click('.sfx-toggle'); await p.waitForTimeout(600);
-  assert.equal(await p.locator('.rain-toggle.is-muted[aria-pressed="true"]').count(), 1, 'switch remembered, shown muted');
-  assert.equal(await p.locator('.prop-cassette.is-playing').count(), 0);
-  const r3 = (await audio(p)).rain; await p.waitForTimeout(600);
-  assert.equal((await audio(p)).rain, r3, 'rain silent while SFX OFF');
-  await p.click('.sfx-toggle'); await p.waitForTimeout(500);
-  assert.ok((await audio(p)).rain > r3, 'rain resumes with SFX ON');
-  await p.click('.rain-toggle'); await p.waitForTimeout(700);
-  const r4 = (await audio(p)).rain; await p.waitForTimeout(500);
-  assert.equal((await audio(p)).rain, r4, 'RAIN off stops it'); assert.equal(await p.locator('.rain-toggle.is-on').count(), 0);
-  ok('RAIN: SFX OFF mutes it (switch remembered), SFX ON resumes, RAIN off stops');
   await ctx.close();
 
   // ================= REDUCED MOTION =================
@@ -229,8 +209,8 @@ const TICKER = ['One8', 'Pepperfry', 'Valorant Tournament', 'Ascendant 3'.toUppe
   const m = await mctx.newPage(); watch(m, 'mobile');
   await m.goto(BASE_URL, { waitUntil: 'networkidle' }); await m.waitForTimeout(300);
   assert.equal(await m.locator('.desk-rack .shelf-cart').count(), 9);
-  const tops = await m.$$eval('.topbar-skip, .lamp-toggle, .rain-toggle, .sfx-toggle', es => es.map(e => Math.round(e.getBoundingClientRect().top / 10)));
-  assert.equal(new Set(tops).size, 1, 'phone: CONTACT · LAMP · RAIN · SFX on one row ' + tops);
+  const tops = await m.$$eval('.topbar-skip, .lamp-toggle, .sfx-toggle', es => es.map(e => Math.round(e.getBoundingClientRect().top / 10)));
+  assert.equal(new Set(tops).size, 1, 'phone: CONTACT · LAMP · SFX on one row ' + tops);
   await m.locator('button[aria-label^="Insert IGL AIM LAB"]').tap(); await m.waitForTimeout(4800);
   { const f = await boardFits(m); assert.ok(f.fits, 'phone: HI-SCORE box clears the bezel ' + JSON.stringify(f)); }
   await m.locator('.aim-start').tap(); await m.waitForTimeout(100);
@@ -250,10 +230,8 @@ const TICKER = ['One8', 'Pepperfry', 'Valorant Tournament', 'Ascendant 3'.toUppe
   assert.match(await m.locator('.ask-a').last().innerText(), /One8 One Day Challenge/);
   await m.locator('.crt').screenshot({ path: OUT + 'v2-ask-mobile.png' });
   await m.locator('.ask-exit').tap(); await m.waitForTimeout(200);
-  await m.locator('.rain-toggle').tap(); await m.waitForTimeout(400);
-  assert.ok((await audio(m)).rain > 0, 'rain on mobile'); await m.locator('.rain-toggle').tap();
   assert.equal(await m.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, 'no horizontal overflow');
-  ok('mobile: 9-cart rack, one-row top bar, aim lab by touch, channels, ASK.SH, RAIN, no overflow');
+  ok('mobile: 9-cart rack, one-row top bar, aim lab by touch, channels, ASK.SH, no overflow');
   await mctx.close();
 
   console.log(results.join('\n'));
