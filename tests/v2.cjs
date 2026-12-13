@@ -20,6 +20,12 @@ const AUDIO_SPY = () => {
 const results = []; const ok = (m) => results.push('PASS ' + m);
 const audio = (p) => p.evaluate(() => ({ ...window.__a }));
 const screenText = (p) => p.locator('.crt-screen').textContent();
+/** The aim lab start screen: no overflow, HI-SCORE box + footer inside the glass (clear of the bezel's curve). */
+const boardFits = (p) => p.evaluate(() => {
+  const g = document.querySelector('.crt-screen').getBoundingClientRect(), box = document.querySelector('.aim-board').getBoundingClientRect();
+  const intro = document.querySelector('.aim-intro').getBoundingClientRect(), scr = document.querySelector('.aim-ready');
+  return { fits: box.bottom <= g.bottom - g.height * 0.06 && scr.scrollHeight <= scr.clientHeight && intro.right <= box.left, box: Math.round(box.bottom), glass: Math.round(g.bottom) };
+});
 const TICKER = ['One8', 'Pepperfry', 'Valorant Tournament', 'Ascendant 3'.toUpperCase(), 'PlayLead AI', 'IPL Auction', 'English Olympiad', 'RMO'];
 
 (async () => {
@@ -123,6 +129,11 @@ const TICKER = ['One8', 'Pepperfry', 'Valorant Tournament', 'Ascendant 3'.toUppe
   assert.equal(await p.locator('.aim-ready').count(), 1, 'boots to the aim lab');
   assert.match((await p.locator('.aim-board').innerText()).replace(/\s+/g, ' '), /1 VED 28 93% 2 IGL 24 89% 3 MU1 21 85%/);
   assert.match(await p.locator('.aim-board-src').innerText(), /LOCAL BOARD/);
+  for (const [w, h] of [[1440, 900], [1366, 768], [1280, 800]]) {
+    await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(80);
+    const f = await boardFits(p); assert.ok(f.fits, `${w}px: HI-SCORE box clears the bezel ` + JSON.stringify(f));
+  }
+  await p.setViewportSize({ width: 1440, height: 900 });
   await p.evaluate(() => document.activeElement.blur());
   await p.keyboard.press('Enter'); await p.waitForTimeout(150);
   assert.equal(await p.locator('.aim-live .aim-target').count(), 1, 'A / Enter starts the round');
@@ -221,6 +232,7 @@ const TICKER = ['One8', 'Pepperfry', 'Valorant Tournament', 'Ascendant 3'.toUppe
   const tops = await m.$$eval('.topbar-skip, .lamp-toggle, .rain-toggle, .sfx-toggle', es => es.map(e => Math.round(e.getBoundingClientRect().top / 10)));
   assert.equal(new Set(tops).size, 1, 'phone: CONTACT · LAMP · RAIN · SFX on one row ' + tops);
   await m.locator('button[aria-label^="Insert IGL AIM LAB"]').tap(); await m.waitForTimeout(4800);
+  { const f = await boardFits(m); assert.ok(f.fits, 'phone: HI-SCORE box clears the bezel ' + JSON.stringify(f)); }
   await m.locator('.aim-start').tap(); await m.waitForTimeout(100);
   for (let i = 0; i < 4; i++) { await m.locator('.aim-target').tap(); await m.waitForTimeout(90); }
   assert.equal(await m.locator('.aim-score').innerText(), '4', 'targets tap on touch');

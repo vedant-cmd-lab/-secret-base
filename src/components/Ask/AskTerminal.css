@@ -7,8 +7,13 @@
 .ask-head { display: flex; align-items: baseline; gap: 2cqw; padding-bottom: .9cqw; border-bottom: .25cqw dashed rgba(57,255,122,.45); }
 .ask-title { font-size: max(1.9cqw, 8px); color: #b9ffd0; }
 .ask-path { font-size: max(2.4cqw, 10px); opacity: .7; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.scr .ask-exit { font-size: max(1.2cqw, 6px); color: #021006; background: var(--ask); padding: .8cqw 1.1cqw .6cqw; text-shadow: none; touch-action: manipulation; }
-.scr .ask-exit:hover, .scr .ask-exit:focus-visible { background: #fff; outline: none; }
+.scr .ask-exit {
+  /* high contrast: bright near-white label on dark glass, crisp phosphor-green border */
+  font-size: max(1.3cqw, 7px); line-height: 1; letter-spacing: .06em; color: #f2fff5; background: rgba(1, 10, 4, .78);
+  border: max(.3cqw, 2px) solid var(--ask); padding: .9cqw 1.3cqw .7cqw; text-shadow: 0 0 .5cqw rgba(57,255,122,.45);
+  box-shadow: 0 0 1cqw rgba(57,255,122,.35); touch-action: manipulation; white-space: nowrap;
+}
+.scr .ask-exit:hover, .scr .ask-exit:focus-visible { color: #021006; background: var(--ask); text-shadow: none; outline: none; }
 .ask-log { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: grid; align-content: start; gap: 1cqw; }
 .ask-log::-webkit-scrollbar { display: none; }
 .ask-entry { display: grid; gap: .6cqw; }
