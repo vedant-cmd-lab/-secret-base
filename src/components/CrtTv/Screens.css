@@ -28,6 +28,13 @@
 .scr-role { display: flex; align-items: center; gap: 1.6cqw; font-size: max(2.7cqw, 11px); color: rgba(244,234,216,.78); }
 .scr-badge { font-weight: 400; font-size: max(1.5cqw, 7px); color: #111; background: var(--accent); padding: .7cqw 1cqw .5cqw; box-shadow: .4cqw .4cqw 0 color-mix(in srgb, var(--accent) 35%, #000); }
 .scr-heading { font-size: max(2.4cqw, 9px); color: #fff; margin: 0 0 1.6cqw; }
+/* Player-select avatar (BIOS): pinned in the empty right corner of the slide header, out of the text
+   flow, so the dense slides keep every line where it was. Never overlaps text (tests check this). */
+.scr-slide-head.has-avatar { position: relative; padding-right: 13cqw; }
+.scr-avatar { position: absolute; right: 0; top: 0; margin: 0; width: 10.5cqw; aspect-ratio: 1; padding: .35cqw; background: #050605;
+  border: max(.3cqw, 1.5px) solid var(--accent); box-shadow: .5cqw .5cqw 0 color-mix(in srgb, var(--accent) 30%, #000), 0 0 1.2cqw color-mix(in srgb, var(--accent) 35%, transparent); }
+.scr-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.scr-avatar figcaption { position: absolute; left: -.3cqw; bottom: -.3cqw; font-size: max(1.3cqw, 6px); line-height: 1; padding: .5cqw .7cqw .35cqw; color: #050605; background: var(--accent); text-shadow: none; }
 .scr-body { font-size: max(3.6cqw, 14px); line-height: 1.12; margin: 0; max-width: 62ch; }
 .scr-slide { overflow-y: auto; scrollbar-width: none; }
 .scr-slide::-webkit-scrollbar { display: none; }
@@ -99,6 +106,7 @@
   .scr-list { gap: .2cqw; }
   .scr-title { margin-bottom: 1.2cqw; }
   .scr-slide.is-dense .scr-role, .scr-slide.is-dense > .scr-foot { display: none; }
+  .scr-avatar { width: 11cqw; }
   .scr-slide.is-dense .scr-items.is-grid { grid-template-columns: 1fr; gap: .6cqw; }
   .scr-slide.is-dense .scr-items.is-grid li { grid-template-columns: max-content 1fr; column-gap: 1.6cqw; align-items: baseline; }
 }

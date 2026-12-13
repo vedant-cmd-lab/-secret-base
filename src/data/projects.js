@@ -2,7 +2,7 @@
 // See art-direction.md §4.
 //
 // stats[].short is the compact label used on the CRT status bar.
-// Slide shape: { heading, body?, items?: [{ label, text }], chips?: [string], links?: [{ label, href }] }
+// Slide shape: { heading, body?, items?: [{ label, text }], chips?: [string], links?: [{ label, href }], avatar?: { src, alt } }
 // Deck slide:  { heading, deck: { src, alt, page } } shows a page of the real deck on the CRT;
 //              click / A opens it full screen. Images live in public/assets/decks (1600px WebP).
 // Links starting with http open in a new tab (noopener noreferrer); mailto: opens the mail app.
@@ -320,6 +320,7 @@ export const cartridges = [
     slides: [
       {
         heading: 'Origin Story',
+        avatar: { src: '/assets/props/vedant-16bit.webp', alt: 'Player 1: 16-bit pixel portrait of Vedant in a cream polo against a neon grid' },
         items: [
           { label: 'LV 1 · FIRST BOOT', text: 'Gaming since age 5–6: GTA Vice City and Counter-Strike on my own laptop by 2nd grade. Spawned in Pune.' },
           { label: 'LV 2 · BUSINESS BASICS', text: 'BBA in Delhi (finished 2026).' },
@@ -350,6 +351,7 @@ export const cartridges = [
       },
       {
         heading: 'Queue Up With Me',
+        avatar: { src: '/assets/props/vedant-16bit.webp', alt: 'Player 1: 16-bit pixel portrait of Vedant in a cream polo against a neon grid' },
         body: "Hiring for a Founder's Office or marketing role in gaming, esports or sports? Send me an invite.",
         links: profile.links.map((l) => ({ label: l.slideLabel ?? l.label, href: l.href })),
       },

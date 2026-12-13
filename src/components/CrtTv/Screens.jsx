@@ -45,12 +45,18 @@ export function SlideScreen({ cartridge, slide, onZoom }) {
   const dense = s.items || s.chips
   return (
     <article className={`scr scr-slide ${dense ? 'is-dense' : ''}`} style={{ '--accent': cartridge.color }}>
-      <header className="scr-slide-head">
+      <header className={`scr-slide-head ${s.avatar ? 'has-avatar' : ''}`}>
         <span className="scr-pixel scr-cart">{cartridge.title}</span>
         <span className="scr-role">
           {cartridge.badge && <b className="scr-badge scr-pixel">{cartridge.badge}</b>}
           {cartridge.role}
         </span>
+        {s.avatar && (
+          <figure className="scr-avatar">
+            <img src={s.avatar.src} alt={s.avatar.alt} width="600" height="600" decoding="async" />
+            <figcaption className="scr-pixel">P1</figcaption>
+          </figure>
+        )}
       </header>
       <h2 className="scr-pixel scr-heading">{s.heading}</h2>
       {s.body && <p className="scr-body">{s.body}</p>}

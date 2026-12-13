@@ -90,17 +90,18 @@ export default function App() {
   }
   const pressWithClick = (btn) => { audio.play('click'); pressBtn(btn) }
 
-  // Warm the CRT title screens as soon as the page mounts, so any cartridge boots straight into its
+  // Warm the CRT title screens (and the BIOS avatar) as soon as the page mounts, so any cartridge boots straight into its
   // cover even on mobile data. Low priority so the props and fonts still win; decode() means the
   // bitmap is ready to paint, not just downloaded. Kept in a module array so nothing gets collected.
   useEffect(() => {
-    for (const c of cartridges) {
-      if (!c.cover || warmCovers.some((img) => img.dataset.src === c.cover)) continue
+    const srcs = new Set(cartridges.flatMap((c) => [c.cover, ...c.slides.map((sl) => sl.avatar?.src)]).filter(Boolean))
+    for (const src of srcs) {
+      if (warmCovers.some((img) => img.dataset.src === src)) continue
       const img = new Image()
       img.fetchPriority = 'low'
       img.decoding = 'async'
-      img.dataset.src = c.cover
-      img.src = c.cover
+      img.dataset.src = src
+      img.src = src
       img.decode?.().catch(() => {})
       warmCovers.push(img)
     }
@@ -271,9 +272,14 @@ export default function App() {
       <footer id="contact" className="contact" aria-labelledby="contact-title" tabIndex={-1}>
         <div className="contact-inner">
           <div className="contact-about">
-            <p className="contact-kicker">Skip the game</p>
-            <h2 id="contact-title" className="contact-name">{profile.name}</h2>
-            <p className="contact-tagline">{profile.tagline}</p>
+            <div className="contact-id">
+              <img className="contact-portrait" src="/assets/props/vedant-portrait.webp" alt={`${profile.name}, portrait photo`} width="480" height="480" loading="lazy" decoding="async" />
+              <div>
+                <p className="contact-kicker">Skip the game</p>
+                <h2 id="contact-title" className="contact-name">{profile.name}</h2>
+                <p className="contact-tagline">{profile.tagline}</p>
+              </div>
+            </div>
             <p className="contact-bio">{profile.bio}</p>
             <div className="contact-decks">
               <p className="contact-label">Case decks</p>

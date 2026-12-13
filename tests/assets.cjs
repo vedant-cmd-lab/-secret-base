@@ -26,6 +26,24 @@ const BASE_URL = process.env.BASE_URL || 'http://localhost:4173';
     for (const f of ['poster', 'postcard', 'igl-sticker']) assert.ok(pre.includes(`/assets/props/${f}.webp`), f + ' preloaded');
     const paper = await p.evaluate(() => ['.prop-poster', '.prop-postcard'].map(q => { const e = document.querySelector(q); return e ? getComputedStyle(e).backgroundImage : 'none' }));
     if (await p.evaluate(() => innerWidth >= 1200)) assert.ok(paper.every(b => b.includes('gradient')), 'poster/postcard have paper backing');
+    // contact section: real-photo portrait beside the name, emerald border, actually loaded
+    await p.locator('#contact').scrollIntoViewIfNeeded(); await p.waitForTimeout(500);
+    const portrait = await p.evaluate(() => { const i = document.querySelector('#contact .contact-portrait'); const n = document.getElementById('contact-title'); if (!i) return null; const a = i.getBoundingClientRect(), b = n.getBoundingClientRect(); const cs = getComputedStyle(i); return { src: new URL(i.src).pathname, loaded: i.complete && i.naturalWidth > 0, alt: i.alt, w: Math.round(a.width), beside: a.right <= b.left + 1 && a.bottom > b.top && a.top < b.bottom, border: cs.borderTopWidth, color: cs.borderTopColor, radius: cs.borderTopLeftRadius } });
+    assert.ok(portrait && portrait.src === '/assets/props/vedant-portrait.webp' && portrait.loaded, 'contact portrait loaded: ' + JSON.stringify(portrait));
+    assert.ok(portrait.beside && portrait.w >= 80 && /Vedant Mazumdar/.test(portrait.alt) && portrait.border === '2px' && parseFloat(portrait.radius) > 0, 'portrait beside name, framed: ' + JSON.stringify(portrait));
+    const [r, g] = portrait.color.match(/[\d.]+/g).map(Number); assert.ok(g > 150 && g > r, 'emerald border: ' + portrait.color);
+    // BIOS slides 1 (Origin Story) and 4 (Queue Up With Me): 16-bit avatar loaded, overlapping no text, slide not scrolling
+    await p.evaluate(() => scrollTo(0, 0));
+    await p.evaluate(() => [...document.querySelectorAll('button')].find(x => /PLAYER PROFILE/i.test(x.getAttribute('aria-label') || '')).click()); await p.waitForTimeout(4500);
+    for (let n = 1; n <= 4; n++) {
+      const st = await p.evaluate(() => { const s = document.querySelector('.scr-slide'); const f = s.querySelector('.scr-avatar'); const heading = s.querySelector('.scr-heading').textContent; if (!f) return { heading, avatar: false }; const i = f.querySelector('img'); const a = f.getBoundingClientRect(); const hit = []; const w = document.createTreeWalker(s, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode())) { if (f.contains(t) || !t.textContent.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(t); for (const q of rg.getClientRects()) if (q.right > a.left && q.left < a.right && q.bottom > a.top && q.top < a.bottom) hit.push(t.textContent.slice(0, 24)); } return { heading, avatar: true, src: new URL(i.src).pathname, loaded: i.complete && i.naturalWidth > 0, alt: i.alt, w: Math.round(a.width), hit, overflow: s.scrollHeight - s.clientHeight } });
+      if (n === 1 || n === 4) {
+        assert.ok(st.avatar && st.src === '/assets/props/vedant-16bit.webp' && st.loaded && /pixel portrait/.test(st.alt), `BIOS slide ${n} avatar: ` + JSON.stringify(st));
+        assert.deepEqual(st.hit, [], `BIOS slide ${n} avatar overlaps text`); assert.ok(st.overflow <= 0, `BIOS slide ${n} fits without scrolling: ` + st.overflow); assert.ok(st.w >= 30, 'avatar visible size');
+        console.log(`${vp.width}px: BIOS slide ${n} "${st.heading}" avatar ${st.w}px, no overlap, no scroll`);
+      } else assert.equal(st.avatar, false, `BIOS slide ${n} has no avatar`);
+      await p.keyboard.press('ArrowRight'); await p.waitForTimeout(250);
+    }
     // all 4 CRT covers are fetched right after mount (well before anyone can click a cartridge)
     const fresh = await b.newPage({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.isMobile, hasTouch: vp.hasTouch });
     await fresh.goto(BASE_URL, { waitUntil: 'load' }); await fresh.waitForTimeout(400);
@@ -49,7 +67,7 @@ const BASE_URL = process.env.BASE_URL || 'http://localhost:4173';
   const count = (re) => Object.keys(res).filter(k => re.test(k)).length;
   assert.equal(count(/\/assets\/sfx\/.*\.mp3$/), 5, 'all 5 sound files requested');
   assert.equal(count(/\/assets\/covers\//), 4, 'all 4 covers requested');
-  assert.equal(count(/\/assets\/props\//), 3, 'all 3 prop images requested');
+  for (const f of ['poster', 'postcard', 'igl-sticker', 'vedant-16bit', 'vedant-portrait']) assert.ok(res[`/assets/props/${f}.webp`], f + ' requested');
   for (const [k, v] of Object.entries(res)) assert.match(v, /^200 (image|audio)\//, k + ' → ' + v);
   assert.deepEqual(errs, [], 'console errors/warnings');
   console.log('ASSET CHECKS PASSED');
