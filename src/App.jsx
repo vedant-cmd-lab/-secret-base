@@ -245,7 +245,7 @@ export default function App() {
       <header className="topbar">
         <h1 className="topbar-name">{profile.name.toUpperCase()}</h1>
         {shotCaller && <span className="topbar-badge" title="Konami code: Shot Caller unlocked">SHOT CALLER</span>}
-        <p className="topbar-line">{profile.tagline}</p>
+        <p className="topbar-line" title={profile.tagline}>{profile.topbarLine}</p>
         <a className="topbar-skip" href="#contact" onClick={goToContact}>CONTACT / SKIP <span aria-hidden="true">↓</span></a>
         <button type="button" className={`lamp-toggle ${night ? 'is-night' : ''}`} onClick={toggleNight} aria-pressed={night}
           aria-label={night ? 'Lighting: 2AM ranked-grind mode. Switch the desk lamp back on' : 'Lighting: desk lamp. Switch to 2AM mode'}>

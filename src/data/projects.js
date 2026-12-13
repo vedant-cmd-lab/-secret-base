@@ -10,6 +10,7 @@
 export const profile = {
   name: 'Vedant Mazumdar',
   tagline: "I build and market things for gaming, esports and sports. Looking for Founder's Office and marketing roles.",
+  topbarLine: "Gaming, esports & sports · Founder's Office & Marketing",
   bio: 'I have been gaming since I was five. Now I study the business behind it, and I ship working products on the side to prove the ideas. As an in-game leader I make the call, then own the result. I work the same way on a case or a build: find the real problem, pick a plan, put something live, and fix what the scoreboard shows.',
   stats: [
     { value: '6', label: 'Matches on record', short: 'Matches' },
