@@ -177,10 +177,14 @@ export function playSfx(name) {
   else SYNTH[name]?.()
 }
 
-/* ---------- VENROX · RANKED MIX: a soft lo-fi chiptune loop for the desk cassette ----------
- * Scheduled a beat ahead on the Web Audio clock (no timers drive the notes themselves), on its own bus:
- * low gain + a warm low-pass, so the recorded foley always sits on top. Muting SFX stops the tape.
+/* ---------- VENROX · RANKED MIX: the desk cassette's loop ----------
+ * Primary: the recorded mix (/assets/sfx/venrox-mix.mp3, 32 s), fetched and decoded on the first click,
+ * then looped gaplessly with an AudioBufferSourceNode at ~0.25 volume so foley clicks stay crisp on top.
+ * Fallback: if the file can't be fetched or decoded, a soft lo-fi chiptune is scheduled on the Web Audio
+ * clock instead. Muting SFX stops the tape either way.
  */
+const TRACK_URL = 'assets/sfx/venrox-mix.mp3'
+const TRACK_GAIN = 0.25
 const TAPE_BPM = 82
 const BEAT = 60 / TAPE_BPM
 // Am9 → Fmaj7 → Cmaj7 → G6, one bar each; [bass, arp tones...]
@@ -191,8 +195,54 @@ const CHORDS = [
   [98, 196, 246.94, 293.66, 329.63, 392],
 ]
 const ARP = [0, 2, 1, 3, 2, 4, 3, 1] // eighth-note pattern into each chord's arp tones
-const tape = { playing: false, bus: null, hiss: null, timer: null, next: 0, step: 0, listeners: new Set() }
+const tape = { playing: false, source: null, bus: null, nodes: [], timer: null, next: 0, step: 0, run: 0, listeners: new Set() }
 const emitTape = () => tape.listeners.forEach((fn) => fn())
+let track = null // Promise<AudioBuffer | null>, loaded once
+
+function loadTrack() {
+  if (track) return track
+  const base = import.meta.env.BASE_URL || '/'
+  track = fetch(`${base}${TRACK_URL}`)
+    .then((res) => {
+      if (!res.ok || !(res.headers.get('content-type') || '').startsWith('audio')) throw new Error('no mix')
+      return res.arrayBuffer()
+    })
+    .then((ab) => ctx.decodeAudioData(ab))
+    .catch(() => { track = null; return null }) // retry next time; fall back to the chiptune now
+  return track
+}
+
+/** Loop points that skip the MP3 encoder's silent padding at either end. */
+function loopPoints(buf) {
+  const d = buf.getChannelData(0), th = 0.002
+  let a = 0, z = d.length - 1
+  while (a < d.length && Math.abs(d[a]) < th) a++
+  while (z > a && Math.abs(d[z]) < th) z--
+  return [a / buf.sampleRate, (z + 1) / buf.sampleRate]
+}
+
+function makeBus(target, dest) {
+  const t = ctx.currentTime
+  const bus = ctx.createGain()
+  bus.gain.setValueAtTime(0.0001, t)
+  bus.gain.exponentialRampToValueAtTime(target, t + 0.6)
+  bus.connect(dest)
+  return bus
+}
+
+function playTrack(buf) {
+  const bus = makeBus(TRACK_GAIN, ctx.destination) // absolute level, independent of the SFX master
+  const src = ctx.createBufferSource()
+  src.buffer = buf
+  src.loop = true
+  const [a, z] = loopPoints(buf)
+  src.loopStart = a
+  src.loopEnd = z
+  src.connect(bus)
+  src.start(ctx.currentTime, a)
+  Object.assign(tape, { source: 'track', bus, nodes: [src] })
+  emitTape()
+}
 
 function scheduleTape() {
   const ahead = ctx.currentTime + 0.3
@@ -211,33 +261,45 @@ function scheduleTape() {
   }
 }
 
-export function startTape() {
-  if (tape.playing || !enabled || !ensureContext()) return
+function playSynthLoop() {
   const t = ctx.currentTime
   const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; lp.Q.value = 0.4
-  const bus = ctx.createGain(); bus.gain.setValueAtTime(0.0001, t); bus.gain.exponentialRampToValueAtTime(0.42, t + 0.8)
-  bus.connect(lp).connect(master)
+  lp.connect(master)
+  const bus = makeBus(0.42, lp)
   const hiss = ctx.createBufferSource(); hiss.buffer = noiseBuf; hiss.loop = true // tape hiss bed
   const hf = ctx.createBiquadFilter(); hf.type = 'bandpass'; hf.frequency.value = 5000; hf.Q.value = 0.5
   const hg = ctx.createGain(); hg.gain.value = 0.012
   hiss.connect(hf).connect(hg).connect(bus); hiss.start(t)
-  Object.assign(tape, { playing: true, bus, hiss, next: t + 0.12, step: 0 })
+  Object.assign(tape, { source: 'synth', bus, nodes: [hiss], next: t + 0.12, step: 0 })
   scheduleTape()
   tape.timer = setInterval(scheduleTape, 90)
   emitTape()
 }
 
+export function startTape() {
+  if (tape.playing || !enabled || !ensureContext()) return
+  const run = ++tape.run
+  Object.assign(tape, { playing: true, source: 'loading' })
+  emitTape()
+  loadTrack().then((buf) => {
+    if (run !== tape.run || !tape.playing || !enabled) return // stopped (or muted) while loading
+    if (buf) playTrack(buf)
+    else playSynthLoop()
+  })
+}
+
 export function stopTape() {
   if (!tape.playing) return
+  tape.run++
   clearInterval(tape.timer)
-  const { bus, hiss } = tape
+  const { bus, nodes } = tape
   if (ctx && bus) {
     const t = ctx.currentTime
     bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(Math.max(bus.gain.value, 0.0001), t); bus.gain.exponentialRampToValueAtTime(0.0001, t + 0.25)
-    try { hiss.stop(t + 0.3) } catch { /* already stopped */ }
+    nodes.forEach((n) => { try { n.stop(t + 0.3) } catch { /* already stopped */ } })
     setTimeout(() => bus.disconnect(), 400)
   }
-  Object.assign(tape, { playing: false, bus: null, hiss: null, timer: null })
+  Object.assign(tape, { playing: false, source: null, bus: null, nodes: [], timer: null })
   emitTape()
 }
 
@@ -247,8 +309,13 @@ export function useTape() {
     () => tape.playing,
     () => false,
   )
+  const source = useSyncExternalStore(
+    (cb) => { tape.listeners.add(cb); return () => tape.listeners.delete(cb) },
+    () => tape.source,
+    () => null,
+  )
   const toggle = useCallback(() => (tape.playing ? stopTape() : startTape()), [])
-  return { playing, toggle }
+  return { playing, source, toggle }
 }
 
 /** Browsers only allow audio after a gesture: unlock on the first one. */

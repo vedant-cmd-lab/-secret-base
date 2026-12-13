@@ -284,7 +284,7 @@ export default function App() {
         </div>
 
         <section className="desk" aria-label="Desk">
-          {wide && <DeskCassette playing={tape.playing} muted={!audio.enabled} onToggle={toggleTape} />}
+          {wide && <DeskCassette playing={tape.playing} source={tape.source} muted={!audio.enabled} onToggle={toggleTape} />}
           <div className="desk-glow" aria-hidden="true" />
           {!wide && (
             <div className="desk-rack">

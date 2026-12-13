@@ -263,8 +263,10 @@ loading. To add a recording, put it in `public/assets/sfx/` and map it in `FILES
   synthesized victory fanfare, "ACHIEVEMENT UNLOCKED: SHOT CALLER" banner (LET'S TALK → `#contact`;
   Esc / B / click outside dismiss) and emerald-gold Shot Caller mode for the session. The B and A that finish
   the code skip their game action, so finishing it never ejects or boots a cartridge. Logic: `src/hooks/konami.js`.
-- **Cassette**: click plays VENROX · RANKED MIX, an 82 BPM lo-fi chiptune loop scheduled on the Web Audio clock
-  on its own low-gain, low-passed bus (foley stays on top). Reels spin, a ▶ glows. SFX OFF stops it.
+- **Cassette**: click plays VENROX · RANKED MIX: `public/assets/sfx/venrox-mix.mp3` (32 s), fetched on the first
+  click (never on page load), looped gaplessly (encoder padding trimmed via loopStart/loopEnd) at 0.25 volume,
+  so foley clicks stay crisp on top. If the file can't be fetched or decoded, an 82 BPM lo-fi chiptune loop on the
+  Web Audio clock plays instead. Reels spin, a ▶ glows. SFX OFF stops either one.
 - **Postcard**: click lifts it into a centred 3D flip card; the cream back has a CSS/SVG stamp
   (INDIA · 1995 · LAN), a postmark and a handwritten note in Caveat.
 - **LAMP / 2AM** (top bar, remembered): 2AM switches off the lamp gradients, dims props and hardware with

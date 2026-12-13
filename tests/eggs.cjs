@@ -8,7 +8,15 @@ const AUDIO_SPY = () => {
   window.__osc = 0;
   const P = (window.AudioContext || window.webkitAudioContext).prototype;
   const co = P.createOscillator; P.createOscillator = function () { window.__osc++; return co.apply(this, arguments) };
+  // long looping buffers = the recorded mix; record their start/stop and the gain ramps targeted
+  window.__tracks = []; window.__ramps = [];
+  const S = AudioBufferSourceNode.prototype, st = S.start, sp = S.stop;
+  S.start = function () { if (this.buffer && this.buffer.duration > 20) window.__tracks.push({ node: this, loop: this.loop, dur: this.buffer.duration, a: this.loopStart, z: this.loopEnd, stopped: false }); return st.apply(this, arguments) };
+  S.stop = function () { const t = window.__tracks.find((x) => x.node === this); if (t) t.stopped = true; return sp.apply(this, arguments) };
+  const R = AudioParam.prototype.exponentialRampToValueAtTime;
+  AudioParam.prototype.exponentialRampToValueAtTime = function (v) { window.__ramps.push(v); return R.apply(this, arguments) };
 };
+const tracks = (p) => p.evaluate(() => window.__tracks.map(({ node, ...t }) => t));
 const KONAMI_KEYS = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
 const PAD = { up: '.pad-arm-up', down: '.pad-arm-down', left: '.pad-arm-left', right: '.pad-arm-right', b: 'button.pad-ab-btn >> nth=0', a: 'button.pad-ab-btn >> nth=1' };
 const KONAMI_PAD = ['up', 'up', 'down', 'down', 'left', 'right', 'left', 'right', 'b', 'a'];
@@ -95,24 +103,36 @@ const screenText = (p) => p.locator('.crt-screen').textContent();
   assert.equal(await p.locator('.prop-cassette .prop-tip').innerText(), 'Click to play mix');
   assert.equal(await p.locator('.prop-cassette .prop-tip').evaluate(e => +getComputedStyle(e).opacity), 1);
   assert.ok(await p.locator('.cas-body').evaluate(e => new DOMMatrix(getComputedStyle(e).transform).m42 < -2), 'cassette lifts on hover');
-  await p.click('.prop-cassette'); await p.waitForTimeout(300);
+  const mixRes = p.waitForResponse((r) => r.url().endsWith('/assets/sfx/venrox-mix.mp3'));
+  await p.click('.prop-cassette');
+  const mr = await mixRes;
+  assert.equal(mr.status(), 200, 'mix served'); assert.match(mr.headers()['content-type'] || '', /^audio\//, 'mix is audio');
+  await p.waitForSelector('.prop-cassette[data-source="track"]', { timeout: 5000 });
+  await p.waitForTimeout(300);
   assert.equal(await p.locator('.prop-cassette.is-playing[aria-pressed="true"]').count(), 1, 'check #7');
   assert.equal(await p.locator('.cas-reel').first().evaluate(e => getComputedStyle(e).animationName), 'cas-spin');
   assert.ok(await p.locator('.cas-play').evaluate(e => +getComputedStyle(e).opacity > .4), '▶ glows');
-  const t1 = await osc(p); await p.waitForTimeout(1500); const t2 = await osc(p);
-  assert.ok(t2 - t1 >= 4, 'loop keeps scheduling notes (82 BPM eighths): ' + (t2 - t1));
-  ok('cassette: hover lift + "Click to play mix", plays a scheduled loop, reels spin, ▶ glows');
+  let tr = await tracks(p);
+  assert.equal(tr.length, 1, 'one mix source started');
+  assert.ok(tr[0].loop && tr[0].dur > 30 && tr[0].z > tr[0].a, 'mix loops: ' + JSON.stringify(tr[0]));
+  assert.ok(await p.evaluate(() => window.__ramps.includes(0.25)), 'mix fades in to 0.25');
+  const t1 = await osc(p); await p.waitForTimeout(1000); const t2 = await osc(p);
+  assert.equal(t2 - t1, 0, 'no chiptune scheduled while the mix plays');
+  ok('cassette: hover lift + "Click to play mix", streams venrox-mix.mp3 as a gapless loop at 0.25, reels spin, ▶ glows');
   await p.click('.sfx-toggle'); await p.waitForTimeout(500);
   assert.equal(await p.locator('.prop-cassette.is-playing').count(), 0, 'SFX OFF stops the tape');
   const t3 = await osc(p); await p.waitForTimeout(800);
   assert.equal(await osc(p), t3, 'silent after SFX OFF');
+  assert.ok((await tracks(p)).every((t) => t.stopped), 'mix stopped after SFX OFF');
   await p.hover('.prop-cassette'); await p.waitForTimeout(200);
   assert.match(await p.locator('.prop-cassette .prop-tip').innerText(), /SFX OFF/);
   await p.click('.prop-cassette'); await p.waitForTimeout(300);
   assert.equal(await p.locator('.prop-cassette.is-playing').count(), 0, 'cannot play while muted');
   await p.click('.sfx-toggle'); await p.waitForTimeout(100);
   await p.click('.prop-cassette'); await p.waitForTimeout(200); assert.equal(await p.locator('.prop-cassette.is-playing').count(), 1, 'check #8');
+  tr = await tracks(p); assert.equal(tr.length, 2, 'replays from the cached buffer'); assert.equal(tr[1].stopped, false);
   await p.click('.prop-cassette'); await p.waitForTimeout(200); assert.equal(await p.locator('.prop-cassette.is-playing').count(), 0, 'check #9');
+  assert.ok((await tracks(p)).every((t) => t.stopped), 'click stops the mix');
   ok('cassette: SFX OFF pauses/mutes the tape cleanly; click toggles stop');
 
   // 3) postcard
@@ -158,6 +178,23 @@ const screenText = (p) => p.locator('.crt-screen').textContent();
   assert.equal(await p.locator('.room.is-2am').count(), 0, 'check #14');
   ok('LAMP / 2AM toggle next to SFX: dims the lamp, CRT + LEDs carry the room, remembered on reload');
   await ctx.close();
+
+  // ================= FALLBACK: mix unavailable → chiptune =================
+  const fctx = await b.newContext({ viewport: { width: 1440, height: 900 } }); await fctx.addInitScript(AUDIO_SPY);
+  // e.g. the file is missing and the host's SPA rewrite answers with index.html
+  await fctx.route('**/venrox-mix.mp3', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>x</title>' }));
+  const f = await fctx.newPage(); watch(f, 'fallback');
+  await f.goto(BASE_URL, { waitUntil: 'networkidle' }); await f.waitForTimeout(300);
+  await f.click('.prop-cassette');
+  await f.waitForSelector('.prop-cassette[data-source="synth"]', { timeout: 5000 });
+  const f1 = await osc(f); await f.waitForTimeout(1500); const f2 = await osc(f);
+  assert.ok(f2 - f1 >= 4, 'chiptune loop keeps scheduling notes (82 BPM eighths): ' + (f2 - f1));
+  assert.equal((await tracks(f)).length, 0, 'no mix buffer');
+  await f.click('.sfx-toggle'); await f.waitForTimeout(500);
+  const f3 = await osc(f); await f.waitForTimeout(800);
+  assert.equal(await osc(f), f3, 'fallback silent after SFX OFF');
+  ok('cassette fallback: if the mix fails to load, the Web Audio chiptune loop plays; SFX OFF silences it');
+  await fctx.close();
 
   // ================= REDUCED MOTION =================
   const rctx = await b.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });

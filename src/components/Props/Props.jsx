@@ -29,9 +29,9 @@ export function TvSticker() {
  * Hand-labelled mixtape lying on the desk. Built in CSS (no image) so no picture in the room repeats.
  * Click it to play / stop the VENROX · RANKED MIX lo-fi loop; the reels spin while it plays.
  */
-export function DeskCassette({ playing, muted, onToggle }) {
+export function DeskCassette({ playing, source, muted, onToggle }) {
   return (
-    <button type="button" className={`prop prop-cassette ${playing ? 'is-playing' : ''}`} onClick={onToggle} aria-pressed={playing}
+    <button type="button" className={`prop prop-cassette ${playing ? 'is-playing' : ''}`} onClick={onToggle} aria-pressed={playing} data-source={source || undefined}
       aria-label={playing ? 'VENROX Ranked Mix cassette: stop the mix' : 'VENROX Ranked Mix cassette: play the mix'}>
       <span className="cas-body">
         <span className="cas-shell">
