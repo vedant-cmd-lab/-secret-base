@@ -62,9 +62,10 @@ assert.ok(steps.at(-1).done, 'Konami completes even with an extra leading ↑')
 assert.deepEqual(steps.map((x) => x.suppress), [false, false, false, false, false, false, false, false, false, true, true], 'only the finishing B and A skip their game action')
 assert.equal(konamiStep(['up', 'up', 'down', 'down', 'left', 'right', 'left', 'right'], 'a').suppress, false, 'a wrong key breaks the code')
 assert.equal(konamiStep([], 'b').suppress, false, 'a lone B still ejects')
-// 9th cartridge completes the 3×3 shelf; PLAY-01 boots the aim game (no cover → straight to 'playing')
-assert.equal(cartridges.length, 9); assert.equal(cartridges[8].code, 'PLAY-01'); assert.equal(cartridges[8].game, 'aim')
-assert.equal(R(initialState, { type: 'pressA' }, { type: 'patch', patch: { cart: 8, phase: 'booting' } }, { type: 'pressA' }).phase, 'playing')
+// 12 cartridges fill a 3×4 wall shelf; PLAY-01 (last) boots the aim game (no cover → straight to 'playing')
+const AIM = cartridges.length - 1
+assert.equal(cartridges.length, 12); assert.equal(cartridges[AIM].code, 'PLAY-01'); assert.equal(cartridges[AIM].game, 'aim')
+assert.equal(R(initialState, { type: 'pressA' }, { type: 'patch', patch: { cart: AIM, phase: 'booting' } }, { type: 'pressA' }).phase, 'playing')
 // hidden channels: TV on + empty bay → AV-1 → 03 → 07 → 11 → AV-1, both directions
 assert.equal(CHANNELS, 3)
 let tv = R(initialState, { type: 'tvPower' }); assert.equal(tv.tv, 'on'); assert.equal(tv.power, false)

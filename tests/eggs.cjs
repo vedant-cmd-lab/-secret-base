@@ -163,7 +163,7 @@ const screenText = (p) => p.locator('.crt-screen').textContent();
   const sfxBox = await p.locator('.sfx-toggle').boundingBox(), lampBox = await lamp.boundingBox();
   assert.ok(lampBox.x + lampBox.width <= sfxBox.x && Math.abs(lampBox.y - sfxBox.y) < 4, 'sits right next to SFX');
   const deskDay = await p.locator('.desk').evaluate(e => getComputedStyle(e).backgroundImage);
-  await lamp.click(); await p.waitForTimeout(600);
+  await lamp.click(); await p.waitForTimeout(900); // 450 ms filter transition, with headroom
   assert.equal((await lamp.innerText()).trim(), '2AM'); assert.equal(await lamp.getAttribute('aria-pressed'), 'true');
   assert.equal(await p.locator('.room.is-2am').count(), 1, 'check #13');
   assert.notEqual(await p.locator('.desk').evaluate(e => getComputedStyle(e).backgroundImage), deskDay, 'desk lamp light removed');

@@ -290,3 +290,18 @@ loading. To add a recording, put it in `public/assets/sfx/` and map it in `FILES
 - **ASK.SH**: `> ASK VEDANT` on the menu footer and the BIOS slides opens a green-phosphor terminal on the tube. Five quick
   chips plus free text, keyword-matched against `src/data/ask.js` (answers use only facts already on the site). Typewriter
   reveal (click to skip; instant under reduced motion). Esc / EXIT / controller B closes it; the cartridge stays in.
+
+## Strategy pass: MATCH-07 to 09, shelf tags, skip list, touch paging
+
+- **New cartridges** (text slides, same format as MATCH-03 to 06, each ending on a Result line):
+  MATCH-07 Hero MotoCorp 30% stake (ratio work, the governance question, the decision memo) and MATCH-08 ICICI Bank & HAL,
+  both from the written pieces on the earlier portfolio; MATCH-09 AfterHours (Co-Founder, Jun'26 – Sep'26, ₹4L in sales).
+- **Shelf tags**: every cartridge has a cream label pinned to the plank under it with its one number (`stat` in
+  `projects.js`), or its outcome word where there is no number. The wall shelf is 3 × 4 and sized so the console,
+  controller and figurine still clear the fold at 1280–1920 px.
+- **Skip the game** (`#contact`): resume download first, then the profile, then every MATCH-* as a row (code, name,
+  one-line `outcome`, "Open cartridge", which boots it on the TV and scrolls up, plus View deck where there is one),
+  contact links last. `#play-match-07` style links deep-link a cartridge; audio stays silent until the visitor interacts.
+- **Touch paging**: with a cartridge in, a tap on the picture is the next slide and a horizontal swipe on the glass pages
+  either way (`touch-action: pan-y`, so vertical drags still scroll). Below 1200 px a PREV · n / N · NEXT strip sits right
+  under the TV. The aim game, ASK.SH, the hidden channels and open dialogs keep their own taps.

@@ -38,14 +38,14 @@ const TICKER = ['One8', 'Pepperfry', 'Valorant Tournament', 'Ascendant 3'.toUppe
   const p = await ctx.newPage(); watch(p, 'desktop');
   await p.goto(BASE_URL, { waitUntil: 'networkidle' }); await p.waitForTimeout(300);
 
-  // shelf: 9th cart fills the 3×3 grid
+  // shelf: PLAY-01 is the last cart on the 3×4 wall
   const last = await p.locator('.wall-shelf .shelf-row').last().locator('.shelf-cart').last().getAttribute('aria-label');
   assert.match(last, /^Insert IGL AIM LAB \(PLAY-01\)/);
-  ok('shelf: PLAY-01 · IGL AIM LAB completes the 3×3 grid');
+  ok('shelf: PLAY-01 · IGL AIM LAB is the last cart on the 3×4 shelf');
 
   // top bar: LAMP · SFX in order; short tagline never truncates on laptops/desktops
   assert.deepEqual(await p.$$eval('.topbar button', bs => bs.map(x => x.className.split(' ')[0])), ['lamp-toggle', 'sfx-toggle']);
-  assert.equal(await p.locator('.topbar-line').innerText(), "Gaming, esports & sports · Founder’s Office & Marketing".replace('’', "'"));
+  assert.equal(await p.locator('.topbar-line').innerText(), "Gaming, esports & sports · Founder’s Office, Strategy & Marketing".replace('’', "'"));
   for (const w of [1280, 1366, 1440, 1536, 1920]) {
     await p.setViewportSize({ width: w, height: 900 }); await p.waitForTimeout(80);
     const t = await p.locator('.topbar-line').evaluate(e => ({ clip: e.scrollWidth > e.clientWidth, h: e.closest('.topbar').getBoundingClientRect().height }));
@@ -208,7 +208,7 @@ const TICKER = ['One8', 'Pepperfry', 'Valorant Tournament', 'Ascendant 3'.toUppe
   const mctx = await b.newContext({ ...devices['iPhone 13'] }); await mctx.addInitScript(AUDIO_SPY);
   const m = await mctx.newPage(); watch(m, 'mobile');
   await m.goto(BASE_URL, { waitUntil: 'networkidle' }); await m.waitForTimeout(300);
-  assert.equal(await m.locator('.desk-rack .shelf-cart').count(), 9);
+  assert.equal(await m.locator('.desk-rack .shelf-cart').count(), 12);
   const tops = await m.$$eval('.topbar-skip, .lamp-toggle, .sfx-toggle', es => es.map(e => Math.round(e.getBoundingClientRect().top / 10)));
   assert.equal(new Set(tops).size, 1, 'phone: CONTACT · LAMP · SFX on one row ' + tops);
   await m.locator('button[aria-label^="Insert IGL AIM LAB"]').tap(); await m.waitForTimeout(4800);
@@ -231,7 +231,7 @@ const TICKER = ['One8', 'Pepperfry', 'Valorant Tournament', 'Ascendant 3'.toUppe
   await m.locator('.crt').screenshot({ path: OUT + 'v2-ask-mobile.png' });
   await m.locator('.ask-exit').tap(); await m.waitForTimeout(200);
   assert.equal(await m.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, 'no horizontal overflow');
-  ok('mobile: 9-cart rack, one-row top bar, aim lab by touch, channels, ASK.SH, no overflow');
+  ok('mobile: 12-cart rack, one-row top bar, aim lab by touch, channels, ASK.SH, no overflow');
   await mctx.close();
 
   console.log(results.join('\n'));

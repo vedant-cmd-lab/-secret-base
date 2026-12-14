@@ -26,6 +26,10 @@ const readLamp = () => { try { return localStorage.getItem(LAMP_KEY) === '2am' }
 const WIDE = '(min-width: 1200px)'
 const warmCovers = []
 const BIOS_INDEX = cartridges.findIndex((c) => c.code === 'BIOS')
+const RESUME = profile.links.find((l) => l.label === 'Resume')
+// "Skip the game" match list: every MATCH-* cartridge, each with a link that boots it on the TV.
+const MATCHES = cartridges.map((c, i) => ({ c, i })).filter(({ c }) => c.code.startsWith('MATCH-'))
+const playHash = (c) => `#play-${c.code.toLowerCase()}`
 
 function useMedia(query) {
   return useSyncExternalStore(
@@ -108,6 +112,20 @@ export default function App() {
     el.focus({ preventScroll: true })
     history.replaceState(null, '', '#contact')
   }
+
+  // Match list → boot that cartridge and bring the TV into view. #play-match-07 deep-links the same way.
+  const openFromList = (i) => (e) => {
+    e.preventDefault()
+    sfx('click')
+    dispatch({ type: 'insert', index: i })
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+    document.querySelector('.tv-slot')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    history.replaceState(null, '', playHash(cartridges[i]))
+  }
+  useEffect(() => {
+    const i = cartridges.findIndex((c) => playHash(c) === location.hash.toLowerCase())
+    if (i >= 0) dispatch({ type: 'insert', index: i })
+  }, [dispatch])
 
   // Deck pages: A / Enter / click on a deck slide opens it full screen instead of advancing.
   const deckAt = state.phase === 'playing' && cart?.slides[state.slide]?.deck ? state.slide : null
@@ -248,6 +266,14 @@ export default function App() {
       : state.phase === 'playing' ? `${state.slide + 1}/${cart.slides.length}` : null,
   }
 
+  // Touch: tap the picture for the next slide, swipe the glass for next / prev, and (below 1200px, where the
+  // controller sits further down the desk) a PREV / NEXT strip right under the TV. Off for the aim game,
+  // the terminal, the hidden channels and open dialogs, which own their own taps.
+  const pager = state.tv === 'on' && !channel && !askOpen && !modalOpen && !aimOn && !zoomed && !skipCart
+    && showCart && (state.phase === 'title' || state.phase === 'playing')
+  const onTap = pager && state.phase === 'playing' ? () => pressWithClick('right') : undefined
+  const onSwipe = pager ? (dir) => pressWithClick(dir > 0 ? 'right' : 'left') : undefined
+
   const hidden = new Set([state.cart, state.held].filter((i) => i != null))
   const shelf = (
     <CartridgeShelf
@@ -298,9 +324,21 @@ export default function App() {
               onPower={click({ type: 'tvPower' })}
               onChannelUp={click({ type: 'chUp' })}
               onChannelDown={click({ type: 'chDown' })}
+              onTap={onTap}
+              onSwipe={onSwipe}
             >
               {screen}
             </CrtTv>
+            {pager && !wide && (
+              <nav className="tv-nav" aria-label="Slides">
+                <button type="button" className="tv-nav-btn" onClick={() => pressWithClick('left')} aria-label="Previous slide">◀ PREV</button>
+                <span className="tv-nav-pos" aria-live="polite">
+                  {state.phase === 'title' ? 'START' : `${state.slide + 1} / ${cart.slides.length}`}
+                  <small>TAP · SWIPE</small>
+                </span>
+                <button type="button" className="tv-nav-btn" onClick={() => pressWithClick('right')} aria-label="Next slide">NEXT ▶</button>
+              </nav>
+            )}
           </div>
           <div className="scene-side scene-right">
             {wide && <div className="wall-shelf">{shelf}<p className="shelf-hint">Drag a cartridge into the console — or just click it</p></div>}
@@ -359,33 +397,22 @@ export default function App() {
       )}
 
       <footer id="contact" className="contact" aria-labelledby="contact-title" tabIndex={-1}>
+        <div className="contact-resume-row">
+          <p className="contact-kicker">Skip the game</p>
+          <a className="contact-resume" href={RESUME.href} download="Vedant_Mazumdar_Resume.pdf">
+            <span className="dl" aria-hidden="true">↓</span> Download resume <small>(PDF, 1 page)</small>
+          </a>
+        </div>
         <div className="contact-inner">
           <div className="contact-about">
             <div className="contact-id">
               <img className="contact-portrait" src="/assets/props/vedant-portrait.webp" alt={`${profile.name}, portrait photo`} width="480" height="480" loading="lazy" decoding="async" />
               <div>
-                <p className="contact-kicker">Skip the game</p>
                 <h2 id="contact-title" className="contact-name">{profile.name}</h2>
                 <p className="contact-tagline">{profile.tagline}</p>
               </div>
             </div>
             <p className="contact-bio">{profile.bio}</p>
-            <div className="contact-decks">
-              <p className="contact-label">Case decks</p>
-              <ul>
-                {cartridges.map((c, ci) => {
-                  const n = c.slides.filter((sl) => sl.deck).length
-                  return n > 0 && (
-                    <li key={c.code}>
-                      <span className="contact-deck-name">{c.title}{c.badge && <b style={{ color: c.color }}> · {c.badge}</b>}</span>
-                      <button type="button" className="contact-deck-btn" onClick={() => setSkipDeck({ cart: ci, i: 0 })} aria-label={`View deck: ${c.title}, ${n} pages`}>
-                        View deck <span aria-hidden="true">({n} pages) →</span>
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
-            </div>
           </div>
           <div className="contact-side">
             <ul className="contact-stats" aria-label="Career Mode stats">
@@ -393,13 +420,38 @@ export default function App() {
                 <li key={st.label}><b>{st.value}</b><span>{st.label}</span></li>
               ))}
             </ul>
-            <ul className="contact-links">
-              {profile.links.map((l) => (
-                <li key={l.href}><span>{l.label}</span><a {...linkProps(l.href)}>{l.text}</a></li>
-              ))}
-            </ul>
           </div>
         </div>
+        <section className="contact-matches" aria-labelledby="matches-title">
+          <h3 id="matches-title" className="contact-label">All {MATCHES.length} matches</h3>
+          <ol>
+            {MATCHES.map(({ c, i }) => {
+              const n = c.slides.filter((sl) => sl.deck).length
+              return (
+                <li key={c.code} style={{ '--accent': c.color }}>
+                  <span className="match-code">{c.code}</span>
+                  <div className="match-text">
+                    <p className="match-name">{c.title}{c.badge && <b> · {c.badge}</b>}</p>
+                    <p className="match-outcome">{c.outcome}</p>
+                  </div>
+                  <div className="match-actions">
+                    <a className="match-open" href={playHash(c)} onClick={openFromList(i)} aria-label={`Open cartridge: ${c.title}`}>Open cartridge <span aria-hidden="true">▶</span></a>
+                    {n > 0 && (
+                      <button type="button" className="contact-deck-btn" onClick={() => setSkipDeck({ cart: i, i: 0 })} aria-label={`View deck: ${c.title}, ${n} pages`}>
+                        View deck <span aria-hidden="true">({n} pages) →</span>
+                      </button>
+                    )}
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
+        </section>
+        <ul className="contact-links">
+          {profile.links.map((l) => (
+            <li key={l.href}><span>{l.label}</span><a {...linkProps(l.href)}>{l.text}</a></li>
+          ))}
+        </ul>
         <p className="contact-fine">Career Mode 2026–27 · Sports Management &amp; Gaming, Masters&apos; Union</p>
       </footer>
     </div>

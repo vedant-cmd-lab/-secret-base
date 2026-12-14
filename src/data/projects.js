@@ -6,14 +6,16 @@
 // Deck slide:  { heading, deck: { src, alt, page } } shows a page of the real deck on the CRT;
 //              click / A opens it full screen. Images live in public/assets/decks (1600px WebP).
 // Links starting with http open in a new tab (noopener noreferrer); mailto: opens the mail app.
+// stat: the one number (or, with no number, the outcome word) on the shelf tag under each cartridge.
+// outcome: the one-line result on the "Skip the game" match list (MATCH-* cartridges only).
 
 export const profile = {
   name: 'Vedant Mazumdar',
-  tagline: "I build and market things for gaming, esports and sports. Looking for Founder's Office and marketing roles.",
-  topbarLine: "Gaming, esports & sports · Founder's Office & Marketing",
+  tagline: "I build and market things for gaming, esports and sports. Looking for Founder's Office, Strategy and Marketing roles.",
+  topbarLine: "Gaming, esports & sports · Founder's Office, Strategy & Marketing",
   bio: 'I have been gaming since I was five. Now I study the business behind it, and I ship working products on the side to prove the ideas. As an in-game leader I make the call, then own the result. I work the same way on a case or a build: find the real problem, pick a plan, put something live, and fix what the scoreboard shows.',
   stats: [
-    { value: '6', label: 'Matches on record', short: 'Matches' },
+    { value: '9', label: 'Matches on record', short: 'Matches' },
     { value: '8', label: 'Achievements unlocked', short: 'Achievements' },
     { value: '14', label: 'Skills in loadout', short: 'Skills' },
     { value: 'ASC 3', label: 'Valorant Ascendant 3 (IGL)', short: 'Valorant IGL' },
@@ -46,6 +48,8 @@ export const cartridges = [
     cover: '/assets/covers/cover-one8.webp',
     coverAlt: 'Pixel-art arcade title screen: ONE8 STANDARD, Esports Fitness Benchmark, Stage: Finals Top 8, with esports players at their PCs beside athletes on fitness test stations in a packed arena',
     badge: 'TOP 8',
+    stat: "2.8M players · 54 surveyed",
+    outcome: "Top 8 at One8 x Masters' Union: a fitness benchmark for esports players, sized on 2.8M tournament players and a 54-player survey.",
     role: 'Case Competition',
     color: '#ff4d5e',
     slides: [
@@ -97,6 +101,8 @@ export const cartridges = [
     cover: '/assets/covers/cover-pepperfry.webp',
     coverAlt: 'Pixel-art arcade title screen: PEPPERFRY CX, 1st Runner-Up · 7 Touchpoints, Stage: Delhi NCR, with an isometric furniture showroom, delivery vans and a 7-bar experience index',
     badge: '1ST RUNNER-UP',
+    stat: "1st Runner-Up · judged by CRO",
+    outcome: "1st Runner-Up, judged by Pepperfry's Chief Revenue Officer: 18–20 NCR retailers benchmarked across 7 touchpoints.",
     role: 'Case Competition',
     color: '#ff7a2f',
     slides: [
@@ -148,6 +154,8 @@ export const cartridges = [
     cover: '/assets/covers/playlead.webp',
     coverAlt: 'Pixel-art title screen: PLAYLEAD AI, 17 Sports · Admissions Engine, with stadium lights and lead-scoring meters',
     badge: 'LIVE',
+    stat: 'Live',
+    outcome: 'Live AI admissions assistant for sports academies, in English and Hinglish across 17 sports.',
     role: 'Build',
     color: '#18d4c4',
     slides: [
@@ -184,6 +192,8 @@ export const cartridges = [
     cover: '/assets/covers/cover-gamecraft.webp',
     coverAlt: 'Pixel-art arcade title screen: GAMECRAFT, Gaming Cafe & Talent Pipeline, Stage: Tier-2 Arena, with a neon-lit gaming cafe full of players and a tournament bracket on the wall',
     badge: 'IN PROGRESS',
+    stat: 'In progress',
+    outcome: 'In progress: a gaming cafe chain and talent pipeline for Tier 2 cities, in the Venture Initiation Program.',
     role: 'Venture',
     color: '#8f5bff',
     slides: [
@@ -217,6 +227,8 @@ export const cartridges = [
     ],
     title: 'SOULTIED GTM',
     badge: 'SUBMITTED',
+    stat: 'Submitted',
+    outcome: 'Submitted: AI launch automation for a long-distance couples app, Case Union 4.0 Round 2.',
     role: 'Build · Case Union 4.0',
     color: '#ff6fb5',
     slides: [
@@ -250,6 +262,8 @@ export const cartridges = [
     ],
     title: 'AGENTGUARD',
     badge: '3-HOUR BUILD',
+    stat: '3-hour build',
+    outcome: 'Guardrails for an AI buying agent, built in a 3-hour buildathon.',
     role: 'Buildathon',
     color: '#4da3ff',
     slides: [
@@ -268,6 +282,131 @@ export const cartridges = [
     ],
   },
   {
+    code: 'MATCH-07',
+    icon: [
+      '...#####...',
+      '..##..###..',
+      '.##...####.',
+      '.#....####.',
+      '.#....#####',
+      '.#.........',
+      '.#........#',
+      '..##....##.',
+      '...######..',
+      '...........',
+    ],
+    title: 'HERO MOTOCORP 30% STAKE',
+    badge: 'DECISION MEMO',
+    stat: 'Argued against',
+    outcome: 'Argued against a 30% stake in Hero MotoCorp: 15+ ratios from the FY26 filings plus a governance read, written as a decision memo.',
+    role: 'Financial & Governance Analysis',
+    color: '#b7f04a',
+    slides: [
+      {
+        heading: 'The Call',
+        body: 'Should an acquirer take a 30% stake in Hero MotoCorp? Judge it on the board, not just the P&L: a minority stake buys influence over governance without control of operations.',
+      },
+      {
+        heading: 'Two Questions',
+        body: 'Is the business performing? Run the financials. Is this a board you would want to sit across from at 30%? Run the governance structure.',
+      },
+      {
+        heading: 'Ratio Work',
+        body: 'Built 15+ financial ratios and common-size statements from the FY26 consolidated filings, then compared FY26 against FY25 and sector peers to separate cyclical movement from real trend.',
+      },
+      {
+        heading: 'The Governance Question',
+        body: 'Analysed board composition, management commentary and governance disclosures: the half of the call that headline profit cannot answer.',
+      },
+      {
+        heading: 'Result',
+        body: 'Argued against taking the 30% stake, written as a decision memo, not a summary.',
+      },
+    ],
+  },
+  {
+    code: 'MATCH-08',
+    icon: [
+      '.....#.....',
+      '...#####...',
+      '.#########.',
+      '...........',
+      '.#.#.#.#.#.',
+      '.#.#.#.#.#.',
+      '.#.#.#.#.#.',
+      '...........',
+      '###########',
+      '...........',
+    ],
+    title: 'ICICI BANK & HAL',
+    badge: '2 SECTORS',
+    stat: '2 sectors',
+    outcome: "Judged ICICI Bank against its competitors and HAL against India's defence pipeline, presented as recommendations.",
+    role: 'Business & Functional Analysis',
+    color: '#7fe3ff',
+    slides: [
+      {
+        heading: 'Brief',
+        body: 'Two companies whose performance cannot be read off a P&L: a private bank in a consolidating market, and a state defence manufacturer whose fortunes track national procurement rather than commercial demand.',
+      },
+      {
+        heading: 'ICICI Bank',
+        body: 'Judge a bank by where it sits against competitors, not by its own growth rate. Benchmarked ICICI Bank\'s financial performance against its competitive positioning to find where growth was actually being won.',
+      },
+      {
+        heading: 'HAL',
+        body: "Judge a defence supplier by the order book it is aligned to, not the margins it reports. Mapped HAL's operations, production capability and financials against India's stated defence pipeline.",
+      },
+      {
+        heading: 'Result',
+        body: 'Presented both as recommendations with the reasoning exposed, not conclusions: ICICI benchmarked against its rivals, HAL tested against the defence order book.',
+      },
+    ],
+  },
+  {
+    code: 'MATCH-09',
+    icon: [
+      '.....#.....',
+      '....###....',
+      '....#.#....',
+      '.....#.....',
+      '...#####...',
+      '...#####...',
+      '...#####...',
+      '...#####...',
+      '.#########.',
+      '...........',
+    ],
+    title: 'AFTERHOURS',
+    badge: '₹4L SALES',
+    stat: '₹4L in sales',
+    outcome: "Co-founded a D2C ambient lighting & home decor store, Jun'26 – Sep'26: ₹4L in sales.",
+    role: "Co-Founder · Jun'26 – Sep'26",
+    color: '#ffcf5a',
+    slides: [
+      {
+        heading: 'The Call',
+        body: 'Run two categories at two price points off one storefront, accepting a messier catalogue in exchange for a second reason to buy.',
+      },
+      {
+        heading: 'Problem',
+        body: 'Ambient lighting and decor is a crowded, low-differentiation D2C category where most new stores compete on price and lose. No brand, and no capital to buy attention.',
+      },
+      {
+        heading: 'Approach',
+        body: 'Ambient lighting and candles at deliberately different price points, with separate online and offline pricing. Protect contribution margin per category first, then spend on traffic.',
+      },
+      {
+        heading: 'Execution',
+        body: 'Built the Shopify storefront end to end (Razorpay Magic Checkout + COD), set up GST registration, Shiprocket logistics, Google Analytics KPI tracking and Meta ads, and sourced both lines from Gaffar Market, DeoDap and a direct candle manufacturer.',
+      },
+      {
+        heading: 'Result',
+        body: "Generated ₹4L in sales as Co-Founder, Jun'26 – Sep'26, with unit economics structured per category to hold contribution margin.",
+      },
+    ],
+  },
+  {
     code: 'SIDE-Q',
     icon: [
       '.....#.....',
@@ -282,6 +421,7 @@ export const cartridges = [
       '....###....',
     ],
     title: 'SIDE QUESTS',
+    stat: '3 side quests',
     role: 'Builds & Channel',
     color: '#ffb000',
     slides: [
@@ -316,6 +456,7 @@ export const cartridges = [
       '...........',
     ],
     title: 'PLAYER PROFILE',
+    stat: '8 achievements',
     role: 'Origin, Loadout & Achievements',
     color: '#39e36b',
     slides: [
@@ -373,6 +514,7 @@ export const cartridges = [
       '...........',
     ],
     title: 'IGL AIM LAB',
+    stat: 'Playable',
     role: '15-Second Reaction Benchmark',
     color: '#ff4655',
     game: 'aim', // boots the playable mini-game instead of slides

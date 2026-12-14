@@ -14,15 +14,15 @@
     0 14px 18px rgba(20,8,2,.5);
 }
 
-.shelf-wall .shelf-row + .shelf-row { margin-top: 18px; }
-.shelf-wall .shelf-slots { grid-template-columns: repeat(3, 1fr); padding: 0 4px; }
-.shelf-wall .shelf-row:last-child .shelf-slots { grid-template-columns: repeat(3, 1fr); }
+.shelf-wall .shelf-row + .shelf-row { margin-top: 8px; }
+.shelf-wall .shelf-slots, .shelf-wall .shelf-tags { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 4px; }
+.shelf-wall .shelf-row:last-child .shelf-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .shelf-wall .shelf-row:last-child .shelf-slots > :first-child { grid-column: 1; }
 
 .shelf-rack { width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 14px 0 4px; }
 .shelf-rack::-webkit-scrollbar { display: none; }
 .shelf-rack .shelf-row { width: max-content; margin: 0 auto; padding: 0 12px; }
-.shelf-rack .shelf-slots { grid-auto-flow: column; grid-auto-columns: clamp(82px, 9.4vw, 104px); }
+.shelf-rack .shelf-slots, .shelf-rack .shelf-tags { grid-auto-flow: column; grid-auto-columns: clamp(82px, 9.4vw, 104px); }
 
 .shelf-slot { position: relative; }
 .shelf-cart {
@@ -63,6 +63,19 @@
 .shelf-ghost.is-over { transform: translate(-50%, -40%) rotate(0deg) scale(.96); filter: drop-shadow(0 0 14px rgba(125,255,161,.6)) drop-shadow(0 18px 14px rgba(10,4,0,.5)); }
 
 @media (max-width: 639px) {
-  .shelf-rack .shelf-slots { grid-auto-columns: 92px; }
+  .shelf-rack .shelf-slots, .shelf-rack .shelf-tags { grid-auto-columns: 92px; }
 }
 .shelf-slot:has(.shelf-empty)::after { display: none; }
+
+/* Shelf tags: a cream card label pinned to the plank's front edge under each cartridge. */
+.shelf-tags { display: grid; gap: clamp(8px, 1vw, 14px); align-items: start; position: relative; z-index: 1; margin-top: -11px; }
+.shelf-tag {
+  justify-self: center; max-width: 100%; padding: 3px 6px 3px 7px; border-radius: 2px;
+  background: #f1ead9; color: #1a1a1a; border-left: 3px solid var(--accent);
+  font-family: var(--font-label); font-weight: 700; font-size: 10.5px; line-height: 1.15; letter-spacing: .01em;
+  text-align: center; text-wrap: balance;
+  box-shadow: 0 1px 0 rgba(0,0,0,.35), 0 3px 4px rgba(4,2,1,.45);
+}
+.shelf-tag-part { white-space: normal; }
+.shelf-wall .shelf-tag { font-size: 9.5px; line-height: 1.1; padding: 2px 4px 2px 5px; hyphens: auto; overflow-wrap: anywhere; }
+.shelf-tag:not(:has(.shelf-tag-part)) { visibility: hidden; }

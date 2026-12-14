@@ -85,7 +85,7 @@ export default function CartridgeShelf({ cartridges, layout = 'rack', hidden, fo
                     <button
                       type="button"
                       className={`shelf-cart ${i === focus ? 'is-focus' : ''} ${i === returning ? 'is-returning' : ''}`}
-                      aria-label={`Insert ${c.title} (${c.code}) — ${c.role}`}
+                      aria-label={`Insert ${c.title} (${c.code}) — ${c.role}${c.stat ? ` · ${c.stat}` : ''}`}
                       disabled={disabled}
                       onPointerDown={(e) => onPointerDown(e, i)}
                       onKeyDown={(e) => {
@@ -101,6 +101,16 @@ export default function CartridgeShelf({ cartridges, layout = 'rack', hidden, fo
             })}
           </div>
           <div className="shelf-plank" aria-hidden="true" />
+          {/* Shelf tags: each cartridge's headline number (or outcome word), readable without booting it. */}
+          <div className="shelf-tags" aria-hidden="true">
+            {row.map((i) => (
+              <span className="shelf-tag" key={cartridges[i].code} style={{ '--accent': cartridges[i].color }}>
+                {(cartridges[i].stat ?? '').split(' · ').filter(Boolean).map((part, k, all) => (
+                  <span className="shelf-tag-part" key={part}>{part.replaceAll('-', '\u2011')}{k < all.length - 1 ? '\u00a0·' : ''} </span>
+                ))}
+              </span>
+            ))}
+          </div>
         </div>
       ))}
 

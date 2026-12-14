@@ -36,6 +36,9 @@ function readPref() {
 function ensureContext() {
   if (typeof window === 'undefined') return null
   if (!ctx) {
+    // A deep link (#play-…) can boot a cartridge before any click or tap; browsers refuse audio until the
+    // visitor has interacted, so stay silent rather than create a context that can't start.
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return null
     const AC = window.AudioContext || window.webkitAudioContext
     if (!AC) return null
     ctx = new AC()

@@ -16,6 +16,7 @@ const suites = [
   ['sound effects', 'tests/sfx.cjs'],
   ['easter eggs', 'tests/eggs.cjs'],
   ['V2: aim lab, hi-scores, channels, ASK.SH', 'tests/v2.cjs'],
+  ['strategy: new matches, shelf tags, skip list, touch paging', 'tests/strategy.cjs'],
   ['assets, metadata, overflow', 'tests/assets.cjs'],
   ['above the fold', 'tests/fold.cjs'],
 ]

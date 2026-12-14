@@ -228,3 +228,7 @@
 
 .crt-feet { display: flex; justify-content: space-between; padding: 0 14cqw; }
 .crt-feet span { width: 12cqw; height: 1.6cqw; background: linear-gradient(#1b1a19, #0f0e0d); border-radius: 0 0 .8cqw .8cqw; box-shadow: 0 .3cqw .25cqw rgba(0,0,0,.75); }
+
+/* A cartridge is in: horizontal swipes on the glass page slides; vertical drags still scroll the page.
+   Set on every descendant too: touch-action stops at the nearest scroll container, and slides scroll. */
+.crt-screen.is-swipeable, .crt-screen.is-swipeable * { touch-action: pan-y; }
